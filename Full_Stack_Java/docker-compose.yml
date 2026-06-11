@@ -1,0 +1,229 @@
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: proj3_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: auth-db
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  mongodb:
+    image: mongo:6
+    container_name: proj3_mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongo
+      MONGO_INITDB_ROOT_PASSWORD: mongo
+    volumes:
+      - mongo_data:/data/db
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    container_name: proj3_zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: proj3_kafka
+    ports:
+      - "9092:9092"
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop:latest
+    container_name: proj3_kafdrop
+    ports:
+      - "9000:9000"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BROKERCONNECT: kafka:29092
+
+  redis:
+    image: redis:7-alpine
+    container_name: proj3_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass redis-pass
+    volumes:
+      - redis_data:/data
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.3.2
+    container_name: proj3_elasticsearch
+    ports:
+      - "9200:9200"
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - elastic_data:/usr/share/elasticsearch/data
+
+  zipkin:
+    image: openzipkin/zipkin-slim:latest
+    container_name: proj3_zipkin
+    ports:
+      - "9411:9411"
+    environment:
+      STORAGE_TYPE: mem
+
+  auth-service:
+    container_name: proj3_auth-service
+    image: proj3/auth-service
+    restart: on-failure
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    ports:
+      - "8070:8070"
+    depends_on:
+      - mysql
+    environment:
+      MYSQL_URL: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB_NAME: auth-db
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: root
+      JWT_SECRET_KEY: swa-proj1-jwt-secret
+      ZIPKIN_ENABLED: "false"
+      ZIPKIN_URL: http://zipkin:9411/
+
+  search-service:
+    container_name: proj3_search-service
+    image: proj3/search-service-elastic
+    restart: on-failure
+    build:
+      context: ./search-service-elastic
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      - kafka
+      - redis
+      - elasticsearch
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: redis-pass
+      ELASTIC_HOST: elasticsearch
+      ELASTIC_PORT: 9200
+      JWT_SECRET_KEY: swa-proj1-jwt-secret
+      ZIPKIN_ENABLED: "false"
+      ZIPKIN_URL: http://zipkin:9411/
+
+  candidate-service:
+    container_name: proj3_candidate-service
+    image: proj3/candidate-service
+    restart: on-failure
+    build:
+      context: ./candidate-service
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      - mongodb
+      - kafka
+    environment:
+      MONGO_URI: mongodb://mongo:mongo@mongodb:27017/candidate-db?authSource=admin
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JWT_SECRET_KEY: swa-proj1-jwt-secret
+      ZIPKIN_ENABLED: "false"
+      ZIPKIN_URL: http://zipkin:9411/
+
+  job-service:
+    container_name: proj3_job-service
+    image: proj3/job-service
+    restart: on-failure
+    build:
+      context: ./job-service
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    depends_on:
+      - mongodb
+      - kafka
+    environment:
+      MONGO_URI: mongodb://mongo:mongo@mongodb:27017/job-db?authSource=admin
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JWT_SECRET_KEY: swa-proj1-jwt-secret
+
+  recruiter-service:
+    container_name: proj3_recruiter-service
+    image: proj3/recruiter-service
+    restart: on-failure
+    build:
+      context: ./recruiter-service
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mongodb
+      - kafka
+    environment:
+      MONGO_URI: mongodb://mongo:mongo@mongodb:27017/recruiter-db?authSource=admin
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JWT_SECRET_KEY: swa-proj1-jwt-secret
+      ZIPKIN_ENABLED: "false"
+      ZIPKIN_URL: http://zipkin:9411/
+
+  application-service:
+    container_name: proj3_application-service
+    image: proj3/application-service
+    restart: on-failure
+    build:
+      context: ./application-service
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8085"
+    depends_on:
+      - mongodb
+      - kafka
+    environment:
+      MONGO_URI: mongodb://mongo:mongo@mongodb:27017/application-db?authSource=admin
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JWT_SECRET_KEY: swa-proj1-jwt-secret
+      ZIPKIN_ENABLED: "false"
+      ZIPKIN_URL: http://zipkin:9411/
+
+  notification-service:
+    container_name: proj3_notification-service
+    image: proj3/notification-service
+    restart: on-failure
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    ports:
+      - "8087:8087"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_PORT: 465
+
+volumes:
+  mysql_data:
+  mongo_data:
+  redis_data:
+  elastic_data:

@@ -1,0 +1,49 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: ${APPLICATION_NAME:notification-service}
+
+  # Kafka Config
+  kafka:
+    consumer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:services-group}
+    custom:
+      enable-listeners: ${KAFKA_ENABLE_LISTENERS:true} # Set this false, to disable all kafka Listeners
+      notification-topic: ${KAFKA_NOTIFICATION_TOPIC:notification-events}
+
+  # Mail config
+  mail:
+    host: smtp.gmail.com
+    port: ${MAIL_PORT:465}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          socketFactory:
+            port: 465
+            class: javax.net.ssl.SSLSocketFactory
+            fallback: false
+
+support:
+  test:
+    email: ${SUPPORT_TEST_EMAIL:}
+    password: ${SUPPORT_TEST_PASSWORD:}
+
+
+management:
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

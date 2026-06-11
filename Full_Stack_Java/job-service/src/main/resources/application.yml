@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+
+spring:
+  kafka:
+    producer:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:services-group}
+
+    #   Custom defined values
+    custom:
+      candidate-topic: ${KAFKA_CANDIDATE_TOPIC:candidate-events}
+      application-topic: ${KAFKA_APPLICATION_TOPIC:application-events}
+      job_topic: ${KAFKA_JOB_TOPIC:job-events}
+      notification-topic: ${KAFKA_NOTIFICATION_TOPIC:notification-events}
+      enable-listeners: ${KAFKA_ENABLE_LISTENERS:true}
+
+  application:
+    name: ${APPLICATION_NAME:job-service}
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/job-db}
+      auto-index-creation: true
+
+app:
+  jwt:
+    token:
+      secret-key: ${JWT_SECRET_KEY:swa-proj1-jwt-secret}
+
+management:
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
