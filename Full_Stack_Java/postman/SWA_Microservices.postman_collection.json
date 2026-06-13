@@ -1,0 +1,281 @@
+{
+  "info": {
+    "_postman_id": "4e40da33-fd10-4f2a-8e9d-664de86c24b4",
+    "name": "SWA Banking Microservices",
+    "description": "Local Postman collection for Auth, Candidate, Job, Recruiter, Application, Notification, Search, health, and OpenAPI endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{bearer_token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "auth_base_url", "value": "http://localhost:8070" },
+    { "key": "candidate_base_url", "value": "http://localhost:8082" },
+    { "key": "job_base_url", "value": "http://localhost:8083" },
+    { "key": "recruiter_base_url", "value": "http://localhost:8084" },
+    { "key": "application_base_url", "value": "http://localhost:8085" },
+    { "key": "notification_base_url", "value": "http://localhost:8087" },
+    { "key": "search_base_url", "value": "http://localhost:8088" },
+    { "key": "candidate_id", "value": "candidate-1" },
+    { "key": "job_id", "value": "job-1" },
+    { "key": "application_id", "value": "application-1" }
+  ],
+  "item": [
+    {
+      "name": "Auth Service",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": { "raw": "{{auth_base_url}}/auth/create-user", "host": ["{{auth_base_url}}"], "path": ["auth", "create-user"] },
+            "description": "Creates a candidate user account."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "POST", "header": [], "url": "{{auth_base_url}}/auth/create-user" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": 1,\n  \"email\": \"candidate@example.com\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.token) pm.environment.set('bearer_token', json.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"candidate@example.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": { "raw": "{{auth_base_url}}/auth/login", "host": ["{{auth_base_url}}"], "path": ["auth", "login"] },
+            "description": "Authenticates and stores response token into bearer_token."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "POST", "header": [], "url": "{{auth_base_url}}/auth/login" },
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"token\": \"eyJhbGciOiJIUzI1NiJ9...\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Candidate Service",
+      "item": [
+        {
+          "name": "Create Candidate Profile",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"summary\": \"Full Stack Java Developer\",\n  \"skillDesc\": \"Java, Spring Boot, React\",\n  \"address\": \"Fairfield, IA\"\n}"
+            },
+            "url": { "raw": "{{candidate_base_url}}/create-candidate-profile", "host": ["{{candidate_base_url}}"], "path": ["create-candidate-profile"] }
+          },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"candidateID\": \"candidate-1\",\n  \"fullName\": \"Ada Lovelace\"\n}" }]
+        },
+        {
+          "name": "Get Candidate By Id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{candidate_base_url}}/{{candidate_id}}", "host": ["{{candidate_base_url}}"], "path": ["{{candidate_id}}"] } },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"candidateID\": \"candidate-1\"\n}" }]
+        },
+        {
+          "name": "Get All Candidates",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{candidate_base_url}}/all", "host": ["{{candidate_base_url}}"], "path": ["all"] } },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": "[\n  { \"candidateID\": \"candidate-1\" }\n]" }]
+        }
+      ]
+    },
+    {
+      "name": "Job Service",
+      "item": [
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Java Developer\",\n  \"description\": \"Build banking APIs\",\n  \"position\": \"Senior\",\n  \"category\": \"Engineering\",\n  \"skills\": [\"Java\", \"Spring Boot\", \"Kafka\"]\n}"
+            },
+            "url": { "raw": "{{job_base_url}}/create", "host": ["{{job_base_url}}"], "path": ["create"] }
+          },
+          "response": [{ "name": "201 Created", "status": "Created", "code": 201, "body": "{\n  \"jobId\": \"job-1\",\n  \"title\": \"Java Developer\"\n}" }]
+        },
+        {
+          "name": "Get Job By Id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{job_base_url}}/{{job_id}}", "host": ["{{job_base_url}}"], "path": ["{{job_id}}"] } },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"jobId\": \"job-1\"\n}" }]
+        },
+        {
+          "name": "Get All Jobs",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{job_base_url}}/all", "host": ["{{job_base_url}}"], "path": ["all"] } },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": "[\n  { \"jobId\": \"job-1\" }\n]" }]
+        }
+      ]
+    },
+    {
+      "name": "Recruiter Service",
+      "item": [
+        {
+          "name": "Create Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Recruiter\",\n  \"email\": \"jane@example.com\",\n  \"phone\": \"555-1000\",\n  \"recruiterCompany\": \"Acme\",\n  \"companies\": [ { \"name\": \"acme\" } ]\n}"
+            },
+            "url": { "raw": "{{recruiter_base_url}}/create-recruiter", "host": ["{{recruiter_base_url}}"], "path": ["create-recruiter"] }
+          },
+          "response": [{ "name": "201 Created", "status": "Created", "code": 201, "body": "{\n  \"name\": \"Jane Recruiter\"\n}" }]
+        },
+        {
+          "name": "Get All Recruiters",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{recruiter_base_url}}/all", "host": ["{{recruiter_base_url}}"], "path": ["all"] } }
+        },
+        {
+          "name": "Get Companies",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{recruiter_base_url}}/companies", "host": ["{{recruiter_base_url}}"], "path": ["companies"] } }
+        }
+      ]
+    },
+    {
+      "name": "Application Service",
+      "item": [
+        {
+          "name": "Status",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{application_base_url}}/apply/status", "host": ["{{application_base_url}}"], "path": ["apply", "status"] } },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": " APPLICATION_SERVICE running ..." }]
+        },
+        {
+          "name": "Apply To Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateId\": \"{{candidate_id}}\",\n  \"jobId\": \"{{job_id}}\",\n  \"resumeVersion\": 1.0,\n  \"date\": \"2026-01-15\"\n}"
+            },
+            "url": { "raw": "{{application_base_url}}/apply", "host": ["{{application_base_url}}"], "path": ["apply"] }
+          },
+          "response": [{ "name": "200 OK", "status": "OK", "code": 200, "body": "{\n  \"statusCode\": 201,\n  \"message\": \"Checking job... Please try later.\"\n}" }]
+        },
+        {
+          "name": "Get All Applications",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{application_base_url}}/apply", "host": ["{{application_base_url}}"], "path": ["apply"] } }
+        },
+        {
+          "name": "Get Application By Id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{application_base_url}}/apply/{{application_id}}", "host": ["{{application_base_url}}"], "path": ["apply", "{{application_id}}"] } }
+        },
+        {
+          "name": "Update Application",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{application_id}}\",\n  \"candidateId\": \"{{candidate_id}}\",\n  \"jobId\": \"{{job_id}}\",\n  \"resumeVersion\": 2.0,\n  \"date\": \"2026-01-16\",\n  \"status\": true\n}"
+            },
+            "url": { "raw": "{{application_base_url}}/apply", "host": ["{{application_base_url}}"], "path": ["apply"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notification Service",
+      "item": [
+        {
+          "name": "Send Candidate Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"candidate@example.com\",\n  \"subject\": \"Profile Created\",\n  \"message\": \"Your profile was created.\"\n}" },
+            "url": { "raw": "{{notification_base_url}}/notification/candidate/send-email", "host": ["{{notification_base_url}}"], "path": ["notification", "candidate", "send-email"] }
+          }
+        },
+        {
+          "name": "Send Recruiter Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"recruiter@example.com\",\n  \"subject\": \"New Job Created\",\n  \"message\": \"A new job was created.\"\n}" },
+            "url": { "raw": "{{notification_base_url}}/notification/recruiter/send-email", "host": ["{{notification_base_url}}"], "path": ["notification", "recruiter", "send-email"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search Service",
+      "item": [
+        {
+          "name": "Search Jobs By Title",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{search_base_url}}/job/all?title=Java", "host": ["{{search_base_url}}"], "path": ["job", "all"], "query": [{ "key": "title", "value": "Java" }] } }
+        },
+        {
+          "name": "Get Search Job By Id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{search_base_url}}/job/{{job_id}}", "host": ["{{search_base_url}}"], "path": ["job", "{{job_id}}"] } }
+        },
+        {
+          "name": "Search Candidates By Name",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{search_base_url}}/candidate/all?fullName=Ada", "host": ["{{search_base_url}}"], "path": ["candidate", "all"], "query": [{ "key": "fullName", "value": "Ada" }] } }
+        },
+        {
+          "name": "Get Search Candidate By Id",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{search_base_url}}/candidate/{{candidate_id}}", "host": ["{{search_base_url}}"], "path": ["candidate", "{{candidate_id}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Health and OpenAPI",
+      "item": [
+        { "name": "Auth Health", "request": { "method": "GET", "header": [], "url": "{{auth_base_url}}/actuator/health" } },
+        { "name": "Candidate Health", "request": { "method": "GET", "header": [], "url": "{{candidate_base_url}}/actuator/health" } },
+        { "name": "Job Health", "request": { "method": "GET", "header": [], "url": "{{job_base_url}}/actuator/health" } },
+        { "name": "Recruiter Health", "request": { "method": "GET", "header": [], "url": "{{recruiter_base_url}}/actuator/health" } },
+        { "name": "Application Health", "request": { "method": "GET", "header": [], "url": "{{application_base_url}}/actuator/health" } },
+        { "name": "Notification Health", "request": { "method": "GET", "header": [], "url": "{{notification_base_url}}/actuator/health" } },
+        { "name": "Search Health", "request": { "method": "GET", "header": [], "url": "{{search_base_url}}/actuator/health" } },
+        { "name": "Auth OpenAPI", "request": { "method": "GET", "header": [], "url": "{{auth_base_url}}/v3/api-docs" } },
+        { "name": "Candidate OpenAPI", "request": { "method": "GET", "header": [], "url": "{{candidate_base_url}}/v3/api-docs" } },
+        { "name": "Job OpenAPI", "request": { "method": "GET", "header": [], "url": "{{job_base_url}}/v3/api-docs" } },
+        { "name": "Recruiter OpenAPI", "request": { "method": "GET", "header": [], "url": "{{recruiter_base_url}}/v3/api-docs" } },
+        { "name": "Application OpenAPI", "request": { "method": "GET", "header": [], "url": "{{application_base_url}}/v3/api-docs" } },
+        { "name": "Notification OpenAPI", "request": { "method": "GET", "header": [], "url": "{{notification_base_url}}/v3/api-docs" } },
+        { "name": "Search OpenAPI", "request": { "method": "GET", "header": [], "url": "{{search_base_url}}/v3/api-docs" } }
+      ]
+    }
+  ]
+}

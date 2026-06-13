@@ -51,7 +51,6 @@ public class KafkaConsumerConfig {
 
         factory.setConsumerFactory(defaultKafkaConsumerFactory);
         factory.setMessageConverter(new StringJsonMessageConverter());
-        factory.setBatchListener(true);
         return factory;
     }
 

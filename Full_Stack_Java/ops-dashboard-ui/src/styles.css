@@ -1,0 +1,545 @@
+:root {
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #17211b;
+  background: #f5f7f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 12px;
+  background: #17211b;
+  color: #f7fbf8;
+}
+
+.mark,
+.railButton {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.mark {
+  margin-bottom: 14px;
+  background: #d7f65b;
+  color: #17211b;
+}
+
+.railButton {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #dfe8e2;
+  cursor: pointer;
+}
+
+.railButton.active,
+.railButton:hover {
+  background: #2b3b32;
+  color: #ffffff;
+}
+
+.workspace {
+  padding: 26px;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.topbar,
+.serviceHead,
+.serviceTitle,
+.actions,
+.serviceActions,
+.panelHeader,
+.metaRow {
+  display: flex;
+  align-items: center;
+}
+
+.topbar {
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #5d6a61;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 31px;
+  line-height: 1.12;
+}
+
+h2 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.actions {
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.iconButton,
+.iconOnly,
+.serviceActions button,
+.panelHeader button,
+.endpointList button,
+.toolCard {
+  border: 1px solid #d8ded7;
+  background: #ffffff;
+  color: #17211b;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.iconButton {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.iconOnly {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.iconButton:hover,
+.iconOnly:hover,
+.serviceActions button:hover,
+.panelHeader button:hover,
+.endpointList button:hover,
+.toolCard:hover {
+  border-color: #7aa874;
+  box-shadow: 0 8px 24px rgba(42, 63, 49, 0.1);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.summary {
+  min-height: 92px;
+  padding: 16px;
+  border: 1px solid #dfe5dc;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.summary span {
+  display: block;
+  margin-bottom: 12px;
+  color: #647169;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.summary strong {
+  font-size: 30px;
+}
+
+.summary.good {
+  border-left: 5px solid #4f9f6f;
+}
+
+.summary.bad {
+  border-left: 5px solid #c94f4f;
+}
+
+.summary.info {
+  border-left: 5px solid #3a85a8;
+}
+
+.summary.audit {
+  border-left: 5px solid #c79a2b;
+}
+
+.summary.quiet {
+  border-left: 5px solid #a5b0a9;
+}
+
+.metaRow {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: #627067;
+  font-size: 13px;
+}
+
+.metaRow span {
+  padding: 6px 9px;
+  border: 1px solid #dce3da;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.serviceCard,
+.widePanel,
+.toolCard {
+  border: 1px solid #dfe5dc;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.serviceCard {
+  min-height: 238px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.serviceHead {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.serviceTitle {
+  gap: 12px;
+  min-width: 0;
+}
+
+.serviceIcon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #edf5ed;
+  color: #2f744e;
+  flex: 0 0 auto;
+}
+
+.serviceTitle p,
+.auditCard p {
+  margin-top: 4px;
+  color: #66736a;
+  font-size: 13px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pill.ok {
+  background: #dff5e7;
+  color: #21643d;
+}
+
+.pill.down {
+  background: #f9dfdc;
+  color: #96362c;
+}
+
+.pill.unknown {
+  background: #edf0ed;
+  color: #5f6d64;
+}
+
+.pill.audit {
+  background: #fbf0d2;
+  color: #765a17;
+}
+
+.serviceStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.serviceStats div {
+  min-height: 62px;
+  padding: 11px;
+  border-radius: 8px;
+  background: #f5f7f4;
+}
+
+.serviceStats dt {
+  color: #6c786f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.serviceStats dd {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.serviceActions {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.serviceActions button,
+.panelHeader button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.errorLine {
+  color: #96362c;
+  font-size: 12px;
+}
+
+.panelGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.widePanel {
+  min-height: 320px;
+  padding: 18px;
+}
+
+.panelHeader {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.bars {
+  display: grid;
+  gap: 12px;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 120px minmax(120px, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.barTrack {
+  height: 10px;
+  border-radius: 999px;
+  background: #e6ece5;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: inherit;
+  background: #4f9f6f;
+}
+
+.endpointList,
+.auditGrid,
+.auditStores {
+  display: grid;
+  gap: 10px;
+}
+
+.endpointList button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  text-align: left;
+}
+
+code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color: #46524b;
+  font-size: 12px;
+}
+
+.auditGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.auditCard {
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #dfe5dc;
+  border-radius: 8px;
+  background: #f9fbf8;
+}
+
+.auditStores div {
+  min-height: 64px;
+  padding: 13px;
+  border-radius: 8px;
+  background: #f5f7f4;
+}
+
+.auditStores strong,
+.auditStores span {
+  display: block;
+}
+
+.auditStores span {
+  margin-top: 6px;
+  color: #5f6d64;
+  font-size: 13px;
+}
+
+.linksGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.toolCard {
+  min-height: 120px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 20px;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 18px;
+  text-align: left;
+}
+
+.toolCard span {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.toolCard code {
+  grid-column: 2 / 4;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .serviceGrid,
+  .linksGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panelGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .rail {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .mark {
+    margin: 0 10px 0 0;
+  }
+
+  .workspace {
+    padding: 18px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .summaryGrid,
+  .serviceGrid,
+  .linksGrid,
+  .auditGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .barRow {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

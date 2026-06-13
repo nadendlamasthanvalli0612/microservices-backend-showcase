@@ -13,16 +13,46 @@ spring:
     custom:
       candidate-topic: ${KAFKA_CANDIDATE_TOPIC:candidate-events}
       application-topic: ${KAFKA_APPLICATION_TOPIC:application-events}
+      application-response-topic: ${KAFKA_APPLICATION_RESPONSE_TOPIC:application-response-events}
       job_topic: ${KAFKA_JOB_TOPIC:job-events}
       notification-topic: ${KAFKA_NOTIFICATION_TOPIC:notification-events}
       enable-listeners: ${KAFKA_ENABLE_LISTENERS:true}
 
   application:
     name: ${APPLICATION_NAME:job-service}
+  boot:
+    admin:
+      client:
+        url: ${SPRING_BOOT_ADMIN_CLIENT_URL:http://localhost:9090}
+        instance:
+          service-url: ${SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL:http://localhost:${server.port}}
+          management-url: ${SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL:http://localhost:${server.port}/actuator}
+          health-url: ${SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL:http://localhost:${server.port}/actuator/health}
   data:
     mongodb:
       uri: ${MONGO_URI:mongodb://localhost:27017/job-db}
       auto-index-creation: true
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    healthcheck:
+      enabled: true
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+    metadata-map:
+      swagger-url: /swagger-ui.html
+      actuator-url: /actuator
+
+springdoc:
+  show-actuator: true
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
 
 app:
   jwt:
@@ -37,7 +67,15 @@ management:
       enabled: true
     prometheus:
       enabled: true
+    env:
+      keys-to-sanitize: password,secret,key,token,.*credentials.*,vcap_services
+    logfile:
+      external-file: ${LOG_FILE:logs/${spring.application.name}.log}
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include: health,info,metrics,prometheus,env,loggers,threaddump,heapdump,scheduledtasks,beans,caches,mappings,logfile
+
+logging:
+  file:
+    name: ${LOG_FILE:logs/${spring.application.name}.log}

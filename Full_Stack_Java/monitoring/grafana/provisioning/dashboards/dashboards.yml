@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: SWA Microservices
+    orgId: 1
+    folder: SWA
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

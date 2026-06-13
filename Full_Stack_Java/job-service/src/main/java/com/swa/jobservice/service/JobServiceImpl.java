@@ -28,6 +28,9 @@ public class JobServiceImpl implements JobService{
     @Value("${spring.kafka.custom.job_topic}")
     private String jobTopic;
 
+    @Value("${spring.kafka.custom.application-response-topic}")
+    private String applicationResponseTopic;
+
     @Value("${spring.kafka.custom.notification-topic}")
     private String notificationTopic;
 
@@ -116,7 +119,7 @@ public class JobServiceImpl implements JobService{
             response.setMessage("This job is not available.");
         }
 
-        kafkaTemplate.send(jobTopic, response);
+        kafkaTemplate.send(applicationResponseTopic, response);
         return response.getHttpStatus();
     }
 }

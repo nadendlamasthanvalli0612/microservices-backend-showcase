@@ -1,3 +1,7 @@
-FROM openjdk:17
-COPY /target/auth-service-0.0.1-SNAPSHOT.jar ./auth-service.jar
-ENTRYPOINT ["java", "-jar","auth-service.jar"]
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+COPY target/auth-service-0.0.1-SNAPSHOT.jar app.jar
+
+EXPOSE 8070
+ENTRYPOINT ["java", "-jar", "app.jar"]

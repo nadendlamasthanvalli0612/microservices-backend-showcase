@@ -1,0 +1,32 @@
+server:
+  port: 0
+
+spring:
+  boot:
+    admin:
+      client:
+        enabled: false
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092
+    consumer:
+      bootstrap-servers: localhost:9092
+      group-id: test-group
+    custom:
+      recruiter-topic: recruiter-events-test
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/recruiter-test
+      auto-index-creation: false
+
+eureka:
+  client:
+    enabled: false
+
+javers:
+  enabled: false
+
+app:
+  jwt:
+    token:
+      secret-key: test-secret

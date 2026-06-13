@@ -33,3 +33,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Frontend ###
+node_modules/
+ops-dashboard-ui/dist/
+ops-dashboard-ui/.vite/
+logs/ops-dashboard-ui.*.log

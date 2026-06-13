@@ -7,7 +7,7 @@ This repository is a Java 17, Spring Boot microservices project for a job portal
 Build system:
 
 - Root project: Maven aggregator POM at `pom.xml`.
-- Active reactor modules: `proj3-common-module`, `auth-service`, `job-service`, `candidate-service`, `recruiter-service`, `search-service-elastic`, `notification-service`, `application-service`.
+- Active reactor modules: `proj3-common-module`, `admin-server`, `eureka-server`, `auth-service`, `job-service`, `candidate-service`, `recruiter-service`, `search-service-elastic`, `notification-service`, `application-service`.
 - Inactive/alternate module: `search-service` is present but commented out in the root POM. It uses Cassandra instead of Elasticsearch.
 - Maven command on this machine: use the module Maven Wrapper because global `mvn` is not installed.
 - Java target: 17.
@@ -17,6 +17,7 @@ Build system:
 Verified build status:
 
 - Active reactor build: passed with `clean install -DskipTests`.
+- React ops dashboard build: passed with `npm run build` in `ops-dashboard-ui`.
 - Inactive Cassandra `search-service`: passed standalone with `clean package -DskipTests`.
 - Full tests: `auth-service` context test fails when MySQL is not running because it starts JPA/Hibernate and executes DDL.
 
@@ -25,6 +26,8 @@ Verified build status:
 | Module | Port | Purpose | Main datastore/dependencies |
 | --- | ---: | --- | --- |
 | `proj3-common-module` | n/a | Shared DTOs, JWT parsing/filtering, common response/error classes | Shared library |
+| `admin-server` | 9090 | Spring Boot Admin UI for service health, logs, metrics, environment, and actuator endpoints | Actuator, Eureka client, Prometheus metrics |
+| `eureka-server` | 8761 | Service discovery dashboard and registry | Spring Cloud Netflix Eureka |
 | `auth-service` | 8070 | User registration, login, JWT generation | MySQL `auth-db` |
 | `candidate-service` | 8082 | Candidate profile CRUD and candidate-created events | MongoDB `candidate-db`, Kafka |
 | `job-service` | 8083 | Job CRUD, job-created events, application job validation listener | MongoDB `job-db`, Kafka |
@@ -34,7 +37,7 @@ Verified build status:
 | `notification-service` | 8087 | Email notification REST API and Kafka email consumer | Kafka, SMTP |
 | `search-service` | 8081 | Alternate search service backed by Cassandra | Cassandra, Kafka, Redis; not active in root build |
 
-No Eureka Discovery Server, Config Server, or API Gateway module exists in this repository.
+Eureka Discovery Server is available as `eureka-server`. Spring Boot Admin is available as `admin-server`. No Config Server or API Gateway module exists in this repository.
 
 ## C. Dependency Setup
 
@@ -49,13 +52,25 @@ Required for the active stack:
 - Elasticsearch 8.3.x with security disabled for local development.
 - SMTP credentials only if you want real email sending.
 - Zipkin is optional; all services default to `ZIPKIN_ENABLED=false`.
+- Spring Boot Admin runs on `9090`.
+- Prometheus runs on host port `9091` and scrapes `/actuator/prometheus`.
+- Grafana runs on host port `3001` with the default local login `admin` / `admin`.
+- React ops dashboard runs from `ops-dashboard-ui` on `3000`.
 
 Docker setup:
 
 ```powershell
 cd E:\projects\codex_code\Full_Stack_Java
-docker compose up -d mysql mongodb zookeeper kafka redis elasticsearch zipkin kafdrop
+docker compose up -d mysql mongodb zookeeper kafka redis elasticsearch zipkin kafdrop eureka-server
 docker compose up -d --build
+```
+
+React ops dashboard:
+
+```powershell
+cd E:\projects\codex_code\Full_Stack_Java\ops-dashboard-ui
+npm install
+npm run dev
 ```
 
 Local setup without Docker:
@@ -212,6 +227,8 @@ Standalone build order:
 ```powershell
 cd E:\projects\codex_code\Full_Stack_Java\proj3-common-module
 .\mvnw.cmd clean install -DskipTests
+.\mvnw.cmd -f ..\admin-server\pom.xml clean package -DskipTests
+.\mvnw.cmd -f ..\eureka-server\pom.xml clean package -DskipTests
 
 cd ..\auth-service
 .\mvnw.cmd clean package -DskipTests
@@ -250,11 +267,15 @@ With Docker:
 
 1. Build jars with Maven.
 2. Start infrastructure: MySQL, MongoDB, Zookeeper, Kafka, Redis, Elasticsearch.
-3. Start `auth-service`.
-4. Start `search-service-elastic`.
-5. Start `candidate-service`, `job-service`, `recruiter-service`.
-6. Start `application-service`.
-7. Start `notification-service`.
+3. Start `eureka-server`.
+4. Start `admin-server`.
+5. Start `auth-service`.
+6. Start `search-service-elastic`.
+7. Start `candidate-service`, `job-service`, `recruiter-service`.
+8. Start `application-service`.
+9. Start `notification-service`.
+10. Start Prometheus and Grafana.
+11. Start `ops-dashboard-ui`.
 
 Without Docker:
 
@@ -263,11 +284,27 @@ Without Docker:
 3. Zookeeper/Kafka.
 4. Redis.
 5. Elasticsearch.
-6. Services in the same order as above.
+6. Eureka Server.
+7. Spring Boot Admin Server.
+8. Services in the same order as above.
+9. React ops dashboard.
 
 ## G. Service-wise Run Commands
 
 PowerShell, local services:
+
+```powershell
+cd E:\projects\codex_code\Full_Stack_Java\proj3-common-module
+$env:JAVA_HOME="C:\Program Files\Java\jdk-17"
+.\mvnw.cmd -f ..\eureka-server\pom.xml spring-boot:run
+```
+
+```powershell
+cd E:\projects\codex_code\Full_Stack_Java\admin-server
+$env:JAVA_HOME="C:\Program Files\Java\jdk-17"
+$env:EUREKA_CLIENT_SERVICEURL_DEFAULTZONE="http://localhost:8761/eureka/"
+.\mvnw.cmd spring-boot:run
+```
 
 ```powershell
 cd E:\projects\codex_code\Full_Stack_Java\auth-service
@@ -324,6 +361,9 @@ Health/status URLs:
 
 | Service | URL |
 | --- | --- |
+| Eureka | `http://localhost:8761/` and `http://localhost:8761/actuator/health` |
+| Spring Boot Admin | `http://localhost:9090/` and `http://localhost:9090/actuator/health` |
+| React Ops Dashboard | `http://localhost:3000/` |
 | Auth | `http://localhost:8070/` and `http://localhost:8070/actuator/health` |
 | Search Elastic | `http://localhost:8081/` and `http://localhost:8081/actuator/health` |
 | Candidate | `http://localhost:8082/` and `http://localhost:8082/actuator/health` |
@@ -333,7 +373,22 @@ Health/status URLs:
 | Notification | `http://localhost:8087/` and `http://localhost:8087/actuator/health` |
 | Kafdrop | `http://localhost:9000/` |
 | Elasticsearch | `http://localhost:9200/` |
+| Prometheus | `http://localhost:9091/` |
+| Grafana | `http://localhost:3001/` |
 | Zipkin | `http://localhost:9411/` |
+
+Swagger/OpenAPI URLs:
+
+| Service | Swagger UI |
+| --- | --- |
+| Eureka | `http://localhost:8761/swagger-ui.html` |
+| Auth | `http://localhost:8070/swagger-ui.html` |
+| Search Elastic | `http://localhost:8081/swagger-ui.html` |
+| Candidate | `http://localhost:8082/swagger-ui.html` |
+| Job | `http://localhost:8083/swagger-ui.html` |
+| Recruiter | `http://localhost:8084/swagger-ui.html` |
+| Application | `http://localhost:8085/swagger-ui.html` |
+| Notification | `http://localhost:8087/swagger-ui.html` |
 
 ## H. Required Config Changes
 
@@ -343,19 +398,27 @@ Already applied in this workspace:
 - Replaced incorrect/commented Docker `SPRING_DATASOURCE_URL` MongoDB hints with service-specific `MONGO_URI` in `docker-compose.yml`.
 - Added full infrastructure services to root `docker-compose.yml`.
 - Added Docker container environment variables for Kafka, MongoDB, MySQL, Redis, Elasticsearch, and Zipkin.
+- Added Eureka Server, Eureka client registration, and Docker compose wiring for service discovery.
+- Added explicit Swagger/OpenAPI paths and Swagger URL metadata for Eureka tracking.
 - Removed hard-coded notification email credentials from `notification-service`.
 - Added configurable `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_PORT`.
 - Added `spring.application.name` to `notification-service`.
 - Added MySQL Hibernate dialect to `auth-service`.
 - Pinned Lombok `1.18.42` and added explicit `maven-compiler-plugin` annotation processor paths in all modules, needed for newer JDKs.
 - Removed Lombok dependency from common JWT logger/constructor path by making that code explicit.
+- Fixed `ApplicationService.update(...)` so updates are saved back to MongoDB without losing the existing document id/version.
+- Split application job-check responses onto `application-response-events`, so `job-events` only carries `JobDTO` messages for search indexing.
+- Corrected `search-service-elastic` cache keys to use actual entity properties.
+- Disabled batch listener mode for active single-message Kafka consumers.
+- Added Spring Boot Admin Server on `9090` and Admin client registration to Eureka and each active service.
+- Expanded Actuator exposure for health, metrics, Prometheus, logs, env, mappings, beans, caches, and thread dumps.
+- Added Prometheus and Grafana Docker services plus provisioning for a starter SWA microservices dashboard.
+- Added JaVers auditing to `auth-service`, `candidate-service`, `job-service`, `recruiter-service`, and `application-service`.
+- Added `ops-dashboard-ui`, a React/Vite operations dashboard that reads service health and metrics from Actuator endpoints.
 
 Remaining notable issues:
 
-- `application-service` has no actuator dependency, so use `/` or `/apply/status` for health.
-- `ApplicationService.update(...)` maps the DTO but does not save it back to MongoDB.
-- `job-service.existJob(...)` publishes `ApplicationResponse` to the same `job-events` topic used for `JobDTO`; this can confuse search consumers that expect only job events.
-- `search-service-elastic` cache annotations reference `jobTitle`/`candidateID` properties that do not exactly match entity field names in a few places.
+- Full `mvn test` still requires MySQL for the `auth-service` Spring context test. Use `-DskipTests` for compile/package verification when MySQL is not running.
 
 ## I. API/Function Documentation
 
@@ -392,7 +455,7 @@ Job service:
 - Kafka listener on `application-events`
   - Receives `JobRequest`.
   - Checks whether job exists.
-  - Publishes an `ApplicationResponse`.
+  - Publishes an `ApplicationResponse` to `application-response-events`.
 
 Recruiter service:
 
@@ -416,8 +479,8 @@ Application service:
 - `GET /apply/{id}`
   - Fetches application by id.
 - `PUT /apply`
-  - Maps update DTO, but current implementation does not persist the update.
-- Kafka listener on `job-events`
+  - Persists an existing application update by id.
+- Kafka listener on `application-response-events`
   - Receives `ApplicationResponse`.
   - Updates application status when job exists.
 
@@ -523,14 +586,16 @@ Email errors:
 
 1. `docker compose config --quiet` passes.
 2. `docker compose ps` shows infrastructure containers running.
-3. `http://localhost:8070/` returns `Working`.
-4. `http://localhost:8081/` returns `Working`.
-5. `http://localhost:8082/` returns `Working`.
-6. `http://localhost:8083/` returns `Working`.
-7. `http://localhost:8084/` returns `Working`.
-8. `http://localhost:8085/` returns `Working`.
-9. `http://localhost:8087/` returns `Working`.
-10. `http://localhost:9000/` opens Kafdrop.
-11. `http://localhost:9200/` returns Elasticsearch cluster JSON.
-12. Compass can connect to MongoDB and see `candidate-db`, `job-db`, `recruiter-db`, and `application-db`.
-13. Create a user with `auth-service`, log in, and use the JWT as `Authorization: Bearer <token>` for secured business APIs.
+3. `http://localhost:8761/` opens Eureka and lists registered services.
+4. `http://localhost:8070/` returns `Working`.
+5. `http://localhost:8081/` returns `Working`.
+6. `http://localhost:8082/` returns `Working`.
+7. `http://localhost:8083/` returns `Working`.
+8. `http://localhost:8084/` returns `Working`.
+9. `http://localhost:8085/` returns `Working`.
+10. `http://localhost:8087/` returns `Working`.
+11. `http://localhost:9000/` opens Kafdrop.
+12. `http://localhost:9200/` returns Elasticsearch cluster JSON.
+13. Swagger UI opens on each service at `/swagger-ui.html`.
+14. Compass can connect to MongoDB and see `candidate-db`, `job-db`, `recruiter-db`, and `application-db`.
+15. Create a user with `auth-service`, log in, and use the JWT as `Authorization: Bearer <token>` for secured business APIs.

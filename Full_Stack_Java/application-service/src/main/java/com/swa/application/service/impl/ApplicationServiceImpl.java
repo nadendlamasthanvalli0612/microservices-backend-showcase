@@ -109,7 +109,12 @@ public class ApplicationServiceImpl implements ApplicationService {
             System.out.println("Application not found!");
             return null;
         }
-        Application application = mapper.mapToApplication(applicationDto);
-        return mapper.mapToDto(application);
+        Application application = applicationOpt.get();
+        application.setResumeVersion(applicationDto.getResumeVersion());
+        application.setCandidateId(applicationDto.getCandidateId());
+        application.setJobId(applicationDto.getJobId());
+        application.setDate(applicationDto.getDate());
+        application.setStatus(applicationDto.getStatus());
+        return mapper.mapToDto(applicationRepository.save(application));
     }
 }

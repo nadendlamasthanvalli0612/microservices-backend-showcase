@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   mysql:
     image: mysql:8.0
@@ -16,7 +14,7 @@ services:
     image: mongo:6
     container_name: proj3_mongodb
     ports:
-      - "27017:27017"
+      - "27018:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: mongo
       MONGO_INITDB_ROOT_PASSWORD: mongo
@@ -61,7 +59,7 @@ services:
     image: redis:7-alpine
     container_name: proj3_redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
     command: redis-server --requirepass redis-pass
     volumes:
       - redis_data:/data
@@ -74,7 +72,8 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
-      ES_JAVA_OPTS: -Xms512m -Xmx512m
+      CLI_JAVA_OPTS: -XX:-UseContainerSupport
+      ES_JAVA_OPTS: -XX:-UseContainerSupport -Xms512m -Xmx512m
     volumes:
       - elastic_data:/usr/share/elasticsearch/data
 
@@ -85,6 +84,67 @@ services:
       - "9411:9411"
     environment:
       STORAGE_TYPE: mem
+
+  prometheus:
+    image: prom/prometheus:v2.53.4
+    container_name: proj3_prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - eureka-server
+      - admin-server
+
+  grafana:
+    image: grafana/grafana-oss:11.1.6
+    container_name: proj3_grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+
+  eureka-server:
+    container_name: proj3_eureka-server
+    image: proj3/eureka-server
+    restart: on-failure
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://eureka-server:8761
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://eureka-server:8761/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://eureka-server:8761/actuator/health
+      LOG_FILE: /app/logs/eureka-server.log
+
+  admin-server:
+    container_name: proj3_admin-server
+    image: proj3/admin-server
+    restart: on-failure
+    build:
+      context: ./admin-server
+      dockerfile: Dockerfile
+    ports:
+      - "9090:9090"
+    depends_on:
+      - eureka-server
+      - zipkin
+    environment:
+      ZIPKIN_ENABLED: "false"
+      ZIPKIN_URL: http://zipkin:9411/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      LOG_FILE: /app/logs/admin-server.log
 
   auth-service:
     container_name: proj3_auth-service
@@ -97,6 +157,8 @@ services:
       - "8070:8070"
     depends_on:
       - mysql
+      - eureka-server
+      - admin-server
     environment:
       MYSQL_URL: mysql
       MYSQL_PORT: 3306
@@ -106,6 +168,12 @@ services:
       JWT_SECRET_KEY: swa-proj1-jwt-secret
       ZIPKIN_ENABLED: "false"
       ZIPKIN_URL: http://zipkin:9411/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://auth-service:8070
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://auth-service:8070/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://auth-service:8070/actuator/health
+      LOG_FILE: /app/logs/auth-service.log
 
   search-service:
     container_name: proj3_search-service
@@ -115,11 +183,13 @@ services:
       context: ./search-service-elastic
       dockerfile: Dockerfile
     ports:
-      - "8081:8081"
+      - "8088:8081"
     depends_on:
       - kafka
       - redis
       - elasticsearch
+      - eureka-server
+      - admin-server
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       REDIS_HOST: redis
@@ -130,6 +200,12 @@ services:
       JWT_SECRET_KEY: swa-proj1-jwt-secret
       ZIPKIN_ENABLED: "false"
       ZIPKIN_URL: http://zipkin:9411/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://search-service:8081
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://search-service:8081/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://search-service:8081/actuator/health
+      LOG_FILE: /app/logs/search-service.log
 
   candidate-service:
     container_name: proj3_candidate-service
@@ -143,12 +219,20 @@ services:
     depends_on:
       - mongodb
       - kafka
+      - eureka-server
+      - admin-server
     environment:
       MONGO_URI: mongodb://mongo:mongo@mongodb:27017/candidate-db?authSource=admin
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       JWT_SECRET_KEY: swa-proj1-jwt-secret
       ZIPKIN_ENABLED: "false"
       ZIPKIN_URL: http://zipkin:9411/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://candidate-service:8082
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://candidate-service:8082/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://candidate-service:8082/actuator/health
+      LOG_FILE: /app/logs/candidate-service.log
 
   job-service:
     container_name: proj3_job-service
@@ -162,10 +246,18 @@ services:
     depends_on:
       - mongodb
       - kafka
+      - eureka-server
+      - admin-server
     environment:
       MONGO_URI: mongodb://mongo:mongo@mongodb:27017/job-db?authSource=admin
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       JWT_SECRET_KEY: swa-proj1-jwt-secret
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://job-service:8083
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://job-service:8083/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://job-service:8083/actuator/health
+      LOG_FILE: /app/logs/job-service.log
 
   recruiter-service:
     container_name: proj3_recruiter-service
@@ -179,12 +271,20 @@ services:
     depends_on:
       - mongodb
       - kafka
+      - eureka-server
+      - admin-server
     environment:
       MONGO_URI: mongodb://mongo:mongo@mongodb:27017/recruiter-db?authSource=admin
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       JWT_SECRET_KEY: swa-proj1-jwt-secret
       ZIPKIN_ENABLED: "false"
       ZIPKIN_URL: http://zipkin:9411/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://recruiter-service:8084
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://recruiter-service:8084/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://recruiter-service:8084/actuator/health
+      LOG_FILE: /app/logs/recruiter-service.log
 
   application-service:
     container_name: proj3_application-service
@@ -198,12 +298,20 @@ services:
     depends_on:
       - mongodb
       - kafka
+      - eureka-server
+      - admin-server
     environment:
       MONGO_URI: mongodb://mongo:mongo@mongodb:27017/application-db?authSource=admin
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       JWT_SECRET_KEY: swa-proj1-jwt-secret
       ZIPKIN_ENABLED: "false"
       ZIPKIN_URL: http://zipkin:9411/
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://application-service:8085
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://application-service:8085/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://application-service:8085/actuator/health
+      LOG_FILE: /app/logs/application-service.log
 
   notification-service:
     container_name: proj3_notification-service
@@ -216,14 +324,23 @@ services:
       - "8087:8087"
     depends_on:
       - kafka
+      - eureka-server
+      - admin-server
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_PORT: 465
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_BOOT_ADMIN_CLIENT_URL: http://admin-server:9090
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL: http://notification-service:8087
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL: http://notification-service:8087/actuator
+      SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL: http://notification-service:8087/actuator/health
+      LOG_FILE: /app/logs/notification-service.log
 
 volumes:
   mysql_data:
   mongo_data:
   redis_data:
   elastic_data:
+  grafana_data:

@@ -1,6 +1,8 @@
-candidate-service=3464
-job-service=24300
+eureka-server=24312
+admin-server=3336
+candidate-service=10884
+job-service=976
 recruiter-service=23704
-application-service=27320
-search-service-elastic=20664
-notification-service=26760
+application-service=13724
+search-service-elastic=15016
+notification-service=3176

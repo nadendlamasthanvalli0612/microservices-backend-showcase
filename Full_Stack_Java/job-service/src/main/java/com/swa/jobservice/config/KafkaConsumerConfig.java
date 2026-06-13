@@ -45,7 +45,6 @@ public class KafkaConsumerConfig {
         ConcurrentKafkaListenerContainerFactory<String, JobRequest> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory());
         factory.setMessageConverter(new StringJsonMessageConverter());
-        factory.setBatchListener(true);
         return factory;
     }
 

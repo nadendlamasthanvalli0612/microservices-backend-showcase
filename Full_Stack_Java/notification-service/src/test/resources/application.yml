@@ -1,0 +1,29 @@
+server:
+  port: 0
+
+spring:
+  boot:
+    admin:
+      client:
+        enabled: false
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092
+      group-id: test-group
+    custom:
+      enable-listeners: false
+      notification-topic: notification-events-test
+  mail:
+    host: localhost
+    port: 2525
+    username:
+    password:
+
+eureka:
+  client:
+    enabled: false
+
+management:
+  health:
+    mail:
+      enabled: false

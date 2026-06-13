@@ -15,7 +15,7 @@ public class ApplicationListener {
 
     @Autowired private ApplicationRepository applicationRepository;
 
-    @KafkaListener(topics = {"${spring.kafka.custom.job-topic}"}, groupId = "${spring.kafka.consumer.group-id}"
+    @KafkaListener(topics = {"${spring.kafka.custom.application-response-topic}"}, groupId = "${spring.kafka.consumer.group-id}"
             , containerFactory = "kafkaListenerJsonFactory", autoStartup = "${spring.kafka.custom.enable-listeners}"
     )
     void listener(ApplicationResponse response){

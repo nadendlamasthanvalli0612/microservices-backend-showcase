@@ -25,7 +25,7 @@ public class JobServiceImpl implements JobService {
     private final ElasticsearchClient elasticsearchClient;
 
     @Override
-    @Cacheable(value = "jobs", key = "#jobTitle", condition = "#result.size() > 0")
+    @Cacheable(value = "jobs", key = "#jobTitle", unless = "#result == null || #result.isEmpty()")
     public List<JobEntity> findAllByTitle(String jobTitle) {
         log.info("findAll by job title {}", jobTitle);
         SearchRequest searchRequest = SearchRequest.of(s -> s
@@ -73,7 +73,7 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    @CachePut(value = "jobs", condition = "#result.jobId != null", key = "#result.jobTitle")
+    @CachePut(value = "jobs", condition = "#jobEntity.jobId != null", key = "#jobEntity.jobId")
     @CacheEvict(value = "jobs", key = "#jobEntity.title")
     public JobEntity save(JobEntity jobEntity) {
 
@@ -94,7 +94,7 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    @CachePut(value = "jobs", key = "#jobEntity.jobTitle")
+    @CachePut(value = "jobs", condition = "#jobEntity.jobId != null", key = "#jobEntity.jobId")
     @CacheEvict(value = "jobs", key = "#jobEntity.title")
     public JobEntity update(JobEntity jobEntity) {
 

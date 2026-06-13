@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - prometheus:9090
+
+  - job_name: spring-admin
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - admin-server:9090
+
+  - job_name: discovery
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - eureka-server:8761
+
+  - job_name: business-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - auth-service:8070
+          - search-service:8081
+          - candidate-service:8082
+          - job-service:8083
+          - recruiter-service:8084
+          - application-service:8085
+          - notification-service:8087

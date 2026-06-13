@@ -1,5 +1,5 @@
 # Introduction
-### Microservice-based application development using Spring Boot, Spring Security, Spring Cloud, Kafka, Redis, Zipkin, MySQL, MongoDB, Elasticsearch, Docker and Kubernetes.  
+### Microservice-based application development using Spring Boot, Spring Security, Spring Cloud Netflix Eureka, Spring Boot Admin, Swagger/OpenAPI, Kafka, Redis, Prometheus, Grafana, Zipkin, JaVers, MySQL, MongoDB, Elasticsearch, Docker, Kubernetes and React.  
 #### Frontend (Angular): https://github.com/ashrawan/swa-proj3-ui  
 ---
 
@@ -19,6 +19,22 @@
    mvn clean install -DskipTests
    docker compose up
     ```
+
+    Useful local URLs after startup:
+
+    - Eureka dashboard: `http://localhost:8761/`
+    - Spring Boot Admin: `http://localhost:9090/`
+    - React Ops Dashboard: `http://localhost:3000/`
+    - Grafana: `http://localhost:3001/`
+    - Prometheus: `http://localhost:9091/`
+    - Zipkin: `http://localhost:9411/`
+    - Auth Swagger UI: `http://localhost:8070/swagger-ui.html`
+    - Search Swagger UI: `http://localhost:8088/swagger-ui.html`
+    - Candidate Swagger UI: `http://localhost:8082/swagger-ui.html`
+    - Job Swagger UI: `http://localhost:8083/swagger-ui.html`
+    - Recruiter Swagger UI: `http://localhost:8084/swagger-ui.html`
+    - Application Swagger UI: `http://localhost:8085/swagger-ui.html`
+    - Notification Swagger UI: `http://localhost:8087/swagger-ui.html`
   
 > Check docs/dev folder README, to start the required services. "MongoDB", "Kafka", "Redis" ..  
   
@@ -90,6 +106,3 @@ __INSTRUCTION:__
 ## # Need Further help ?
 
 __Reach out team-mates to Discuss and do it together.__
-
-
-

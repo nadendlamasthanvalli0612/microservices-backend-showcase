@@ -1,3 +1,7 @@
-FROM openjdk:17
-COPY /target/candidate-service-0.0.1-SNAPSHOT.jar ./candidate-service.jar
-ENTRYPOINT ["java", "-jar","candidate-service.jar"]
+FROM eclipse-temurin:17-jre-alpine
+
+WORKDIR /app
+COPY target/candidate-service-0.0.1-SNAPSHOT.jar app.jar
+
+EXPOSE 8082
+ENTRYPOINT ["java", "-jar", "app.jar"]

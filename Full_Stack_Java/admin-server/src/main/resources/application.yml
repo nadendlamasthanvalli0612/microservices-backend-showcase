@@ -1,0 +1,51 @@
+server:
+  port: ${SERVER_PORT:9090}
+
+spring:
+  application:
+    name: admin-server
+  boot:
+    admin:
+      ui:
+        title: SWA Microservices Admin
+        brand: SWA Admin
+  sleuth:
+    sampler:
+      probability: 1
+  zipkin:
+    enabled: ${ZIPKIN_ENABLED:false}
+    base-url: ${ZIPKIN_URL:http://localhost:9411/}
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    healthcheck:
+      enabled: true
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+    metadata-map:
+      actuator-url: /actuator
+
+management:
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+    env:
+      keys-to-sanitize: password,secret,key,token,.*credentials.*,vcap_services
+    logfile:
+      external-file: ${LOG_FILE:logs/admin-server.log}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,loggers,threaddump,heapdump,scheduledtasks,beans,caches,mappings,logfile
+
+logging:
+  file:
+    name: ${LOG_FILE:logs/admin-server.log}

@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-//@DataJpaTest
 class RecruiterServiceImplTest {
 
     @Mock
@@ -29,27 +28,26 @@ class RecruiterServiceImplTest {
     @Mock
     CompanyRepository companyRepository;
 
-    @Mock
     Mapper mapper;
 
-    @InjectMocks
     RecruiterServiceImpl recruiterService;
 
 
     @BeforeEach()
     public void setUp() {
         mapper = new Mapper();
+        recruiterService = new RecruiterServiceImpl(recruiterRepository, companyRepository, mapper);
     }
 
     @Test
     void findAllRecruiters() {
         List<Recruiter> recs = getRecruiters();
 
-        when(recruiterService.findAllRecruiters()).thenReturn(recs);
+        when(recruiterRepository.findAll()).thenReturn(recs);
 
         List<Recruiter> recruiterList = recruiterService.findAllRecruiters();
 
-        assertEquals(recruiterList.size(), 1);
+        assertEquals(1, recruiterList.size());
 
         verify(recruiterRepository, times(1)).findAll();
     }
@@ -87,18 +85,36 @@ class RecruiterServiceImplTest {
 
     @Test
     void createRecruiter() {
-        Recruiter recruiterToSave = Recruiter.builder().name("companya").companies(getCompanies()).build();
+        Company company = new Company("acme");
+        RecruiterDto dto = RecruiterDto.builder()
+                .name("Jane Recruiter")
+                .email("jane@example.com")
+                .phone("555-1000")
+                .recruiterCompany("Acme")
+                .companies(List.of(company))
+                .build();
+        Recruiter savedRecruiter = Recruiter.builder()
+                .name(dto.getName())
+                .email(dto.getEmail())
+                .phone(dto.getPhone())
+                .recruiterCompany(dto.getRecruiterCompany())
+                .companies(List.of(company))
+                .build();
 
-        when(recruiterRepository.save(any())).thenReturn(recruiterToSave);
+        when(companyRepository.findByName("acme")).thenReturn(null, company);
+        when(companyRepository.save(any(Company.class))).thenReturn(company);
+        when(recruiterRepository.save(any(Recruiter.class))).thenReturn(savedRecruiter);
 
-        RecruiterDto dto = mapper.recruiterToRecruiterDto(recruiterToSave);
-        Recruiter test = mapper.recruiterDtoToRecruiter(dto);
+        RecruiterDto savedDto = recruiterService.createRecruiter(dto);
 
-//        RecruiterDto savedRec = recruiterService.createRecruiter(dto);
-        Recruiter savedRecruiter = recruiterRepository.save(test);
-
-//        assertNotNull(savedRec);
-        assertNotNull(savedRecruiter);
+        assertNotNull(savedDto);
+        assertEquals("Jane Recruiter", savedDto.getName());
+        assertEquals(1, savedDto.getCompanies().size());
+        verify(companyRepository).save(argThat(savedCompany -> "acme".equals(savedCompany.getName())));
+        verify(recruiterRepository).save(argThat(recruiter ->
+                "Jane Recruiter".equals(recruiter.getName())
+                        && recruiter.getCompanies().contains(company)
+        ));
     }
 
     private Company getCompany() {

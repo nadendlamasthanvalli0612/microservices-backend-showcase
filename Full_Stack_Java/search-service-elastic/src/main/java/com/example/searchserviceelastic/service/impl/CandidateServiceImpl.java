@@ -26,9 +26,9 @@ public class CandidateServiceImpl implements CandidateService {
     private final ElasticsearchClient elasticsearchClient;
 
     @Override
-    @Cacheable(value = "candidates", key = "#candidateName", condition = "#result.size() > 0")
+    @Cacheable(value = "candidates", key = "#candidateName", unless = "#result == null || #result.isEmpty()")
     public List<CandidateEntity> findAllByName(String candidateName) {
-        log.info("findAll by candidate title {}", candidateName);
+        log.info("findAll by candidate name {}", candidateName);
         SearchRequest searchRequest = SearchRequest.of(s -> s
                 .index(MY_INDEX)
                 .q(candidateName)
@@ -74,7 +74,7 @@ public class CandidateServiceImpl implements CandidateService {
     }
 
     @Override
-    @CachePut(value = "candidates", condition = "#result.candidateID != null", key = "#result.candidateID")
+    @CachePut(value = "candidates", condition = "#candidateEntity.candidateId != null", key = "#candidateEntity.candidateId")
     @CacheEvict(value = "candidates", key = "#candidateEntity.fullName")
     public CandidateEntity save(CandidateEntity candidateEntity) {
 
@@ -95,7 +95,7 @@ public class CandidateServiceImpl implements CandidateService {
     }
 
     @Override
-    @CachePut(value = "candidates", key = "#candidateTable.candidateId")
+    @CachePut(value = "candidates", condition = "#candidateEntity.candidateId != null", key = "#candidateEntity.candidateId")
     @CacheEvict(value = "candidates", key = "#candidateEntity.fullName")
     public CandidateEntity update(CandidateEntity candidateEntity) {
 

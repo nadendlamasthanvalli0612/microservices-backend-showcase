@@ -17,6 +17,8 @@
 
     <modules>
         <module>proj3-common-module</module>
+        <module>admin-server</module>
+        <module>eureka-server</module>
         <module>auth-service</module>
         <module>job-service</module>
         <module>candidate-service</module>

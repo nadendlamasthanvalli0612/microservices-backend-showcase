@@ -16,6 +16,14 @@ spring:
   # Service Name
   application:
     name: ${APPLICATION_NAME:recruiter-service}
+  boot:
+    admin:
+      client:
+        url: ${SPRING_BOOT_ADMIN_CLIENT_URL:http://localhost:9090}
+        instance:
+          service-url: ${SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL:http://localhost:${server.port}}
+          management-url: ${SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL:http://localhost:${server.port}/actuator}
+          health-url: ${SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL:http://localhost:${server.port}/actuator/health}
 
   # Mongo DB Config
   data:
@@ -31,6 +39,27 @@ spring:
     enabled: ${ZIPKIN_ENABLED:false}
     baseUrl: ${ZIPKIN_URL:http://localhost:9411/}
 
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:true}
+    healthcheck:
+      enabled: true
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+    metadata-map:
+      swagger-url: /swagger-ui.html
+      actuator-url: /actuator
+
+springdoc:
+  show-actuator: true
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
 app:
   jwt:
     token:
@@ -44,10 +73,18 @@ management:
       enabled: true
     prometheus:
       enabled: true
+    env:
+      keys-to-sanitize: password,secret,key,token,.*credentials.*,vcap_services
+    logfile:
+      external-file: ${LOG_FILE:logs/${spring.application.name}.log}
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus
+        include: health,info,metrics,prometheus,env,loggers,threaddump,heapdump,scheduledtasks,beans,caches,mappings,logfile
+
+logging:
+  file:
+    name: ${LOG_FILE:logs/${spring.application.name}.log}
 
 # Circuit Breaker Config
 resilience4j:

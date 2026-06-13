@@ -1,0 +1,30 @@
+server:
+  port: 0
+
+spring:
+  boot:
+    admin:
+      client:
+        enabled: false
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092
+    custom:
+      candidate-topic: candidate-events-test
+      notification-topic: notification-events-test
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/candidate-test
+      auto-index-creation: false
+
+eureka:
+  client:
+    enabled: false
+
+javers:
+  enabled: false
+
+app:
+  jwt:
+    token:
+      secret-key: test-secret

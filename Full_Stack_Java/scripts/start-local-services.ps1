@@ -78,6 +78,24 @@ $commonEnv = @{
     "JWT_SECRET_KEY" = "swa-proj1-jwt-secret"
     "ZIPKIN_ENABLED" = "false"
     "KAFKA_BOOTSTRAP_SERVERS" = "localhost:9092"
+    "KAFKA_APPLICATION_RESPONSE_TOPIC" = "application-response-events"
+    "SPRING_BOOT_ADMIN_CLIENT_URL" = "http://localhost:9090"
+    "EUREKA_ENABLED" = "true"
+    "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE" = "http://localhost:8761/eureka/"
+}
+
+Start-JavaService "eureka-server" (Join-Path $root "eureka-server\target\eureka-server-0.0.1-SNAPSHOT.jar") 8761 @{
+    "JAVA_TOOL_OPTIONS" = "-Dfile.encoding=UTF-8"
+    "SERVER_PORT" = "8761"
+    "SPRING_BOOT_ADMIN_CLIENT_URL" = "http://localhost:9090"
+}
+
+Start-JavaService "admin-server" (Join-Path $root "admin-server\target\admin-server-0.0.1-SNAPSHOT.jar") 9090 @{
+    "JAVA_TOOL_OPTIONS" = "-Dfile.encoding=UTF-8"
+    "SERVER_PORT" = "9090"
+    "ZIPKIN_ENABLED" = "false"
+    "EUREKA_ENABLED" = "true"
+    "EUREKA_CLIENT_SERVICEURL_DEFAULTZONE" = "http://localhost:8761/eureka/"
 }
 
 if ($IncludeAuth) {

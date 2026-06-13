@@ -17,13 +17,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -67,7 +69,18 @@ public class AuthenticationServiceImplTest {
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(loginRequestDTO.getUsername(), loginRequestDTO.getPassword());
         when(authenticationManager.authenticate(any())).thenReturn(authentication);
         when(jwtTokenProvider.createToken(authentication)).thenReturn(generatedToken);
-        assertEquals(authenticationService.loginUser(loginRequestDTO), authResponseDTO);
+        assertEquals(authResponseDTO, authenticationService.loginUser(loginRequestDTO));
+    }
+
+    @Test
+    public void testLoginUserThrowsBadCredentialsWhenAuthenticationFails() {
+        LoginRequestDTO loginRequestDTO = new LoginRequestDTO();
+        loginRequestDTO.setUsername(email);
+        loginRequestDTO.setPassword("wrong-password");
+
+        when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("bad"));
+
+        assertThrows(BadCredentialsException.class, () -> authenticationService.loginUser(loginRequestDTO));
     }
 
     @Test
@@ -88,8 +101,10 @@ public class AuthenticationServiceImplTest {
         userDTO.setEmail(user.getUsername());
 
         when(passwordEncoder.encode(password)).thenReturn(encodedPassword);
-        when(userRepository.save(user)).thenReturn(user);
-        assertEquals(authenticationService.createUser(registerUserRequestDTO), userDTO);
+        when(userRepository.save(any(User.class))).thenReturn(user);
+
+        assertEquals(userDTO, authenticationService.createUser(registerUserRequestDTO));
+        verify(userRepository).save(any(User.class));
     }
 
 }

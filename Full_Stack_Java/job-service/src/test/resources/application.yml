@@ -1,0 +1,37 @@
+server:
+  port: 0
+
+spring:
+  boot:
+    admin:
+      client:
+        enabled: false
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092
+    consumer:
+      bootstrap-servers: localhost:9092
+      group-id: test-group
+    custom:
+      candidate-topic: candidate-events-test
+      application-topic: application-events-test
+      application-response-topic: application-response-events-test
+      job_topic: job-events-test
+      notification-topic: notification-events-test
+      enable-listeners: false
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/job-test
+      auto-index-creation: false
+
+eureka:
+  client:
+    enabled: false
+
+javers:
+  enabled: false
+
+app:
+  jwt:
+    token:
+      secret-key: test-secret
