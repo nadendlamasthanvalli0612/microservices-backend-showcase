@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical Documentation and Developer User Manual</title>
+<style>
+:root { color-scheme: light; --ink:#1f2937; --muted:#5b6472; --line:#d8dee8; --soft:#f6f8fb; --accent:#0f766e; --accent-2:#1d4ed8; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: #fff; line-height: 1.48; font-size: 13.5px; }
+main { max-width: 1100px; margin: 0 auto; padding: 42px 52px 64px; }
+h1 { font-size: 32px; line-height: 1.12; margin: 0 0 18px; padding-bottom: 16px; border-bottom: 4px solid var(--accent); color:#0f172a; }
+h2 { font-size: 23px; margin: 34px 0 14px; padding-bottom: 7px; border-bottom: 1px solid var(--line); color:#111827; page-break-after: avoid; }
+h3 { font-size: 17px; margin: 24px 0 10px; color:#243147; page-break-after: avoid; }
+p { margin: 9px 0; }
+a { color: var(--accent-2); text-decoration: none; }
+code { font-family: Consolas, "Courier New", monospace; background: #eef2f7; padding: 1px 4px; border-radius: 4px; font-size: 0.92em; }
+pre { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; background: #111827; color: #e5e7eb; border-radius: 8px; padding: 14px 16px; font-size: 12px; line-height: 1.45; margin: 12px 0 18px; }
+pre code { background: transparent; color: inherit; padding: 0; border-radius: 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 12.5px; page-break-inside: avoid; }
+th, td { border: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
+th { background: #eef5f4; color:#0f172a; text-align: left; }
+tr:nth-child(even) td { background: #fbfcfe; }
+ul, ol { margin: 8px 0 14px 24px; padding: 0; }
+li { margin: 4px 0; }
+.diagram-block { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 14px 0 22px; background: #fcfdfd; page-break-inside: avoid; }
+.diagram-title { color: var(--muted); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.diagram-block pre { background: #f8fafc; color: #1f2937; border: 1px dashed #cbd5e1; margin: 0; }
+blockquote { border-left: 4px solid var(--accent); margin: 12px 0; padding: 8px 14px; background: var(--soft); color: var(--muted); }
+@page { size: A4; margin: 16mm 12mm; }
+@media print {
+  main { max-width: none; padding: 0; }
+  h1 { font-size: 28px; }
+  table, pre, .diagram-block { break-inside: avoid; }
+  a { color: #111827; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1 id="technical-documentation-and-developer-user-manual">Technical Documentation and Developer User Manual</h1>
+<p>Project: Full Stack Java Microservices Recruitment Platform Generated: 2026-06-13 Audience: developers, DevOps engineers, QA engineers, support engineers, and handover teams</p>
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-project-overview">Project Overview</a></li>
+<li><a href="#2-technology-stack">Technology Stack</a></li>
+<li><a href="#3-system-architecture">System Architecture</a></li>
+<li><a href="#4-environment-setup">Environment Setup</a></li>
+<li><a href="#5-build-and-deployment-guide">Build and Deployment Guide</a></li>
+<li><a href="#6-configuration-management">Configuration Management</a></li>
+<li><a href="#7-service-documentation">Service Documentation</a></li>
+<li><a href="#8-database-documentation">Database Documentation</a></li>
+<li><a href="#9-security-implementation">Security Implementation</a></li>
+<li><a href="#10-messaging-and-integration">Messaging and Integration</a></li>
+<li><a href="#11-api-documentation">API Documentation</a></li>
+<li><a href="#12-commands-reference">Commands Reference</a></li>
+<li><a href="#13-troubleshooting-guide">Troubleshooting Guide</a></li>
+<li><a href="#14-monitoring-and-maintenance">Monitoring and Maintenance</a></li>
+<li><a href="#15-developer-user-manual">Developer User Manual</a></li>
+<li><a href="#16-testing-documentation">Testing Documentation</a></li>
+<li><a href="#17-operational-flow">Operational Flow</a></li>
+<li><a href="#18-known-gaps-and-handover-notes">Known Gaps and Handover Notes</a></li>
+</ol>
+<h2 id="1-project-overview">1. Project Overview</h2>
+<h3 id="purpose">Purpose</h3>
+<p>This repository implements a microservices-based recruitment/job application platform. It supports user registration and login, candidate profile creation, job posting, recruiter/company management, job application submission, asynchronous search indexing, email notification, and operational monitoring.</p>
+<p>The system is designed as a collection of independently deployable Spring Boot services coordinated through Eureka service discovery, Kafka messaging, database-per-service persistence, and observability tooling.</p>
+<h3 id="business-requirements">Business Requirements</h3>
+<p>The source code currently supports these business capabilities:</p>
+<table><thead><tr><th>Capability</th><th>Description</th><th>Owning service</th></tr></thead><tbody><tr><td>User registration and login</td><td>Register users and generate JWT access tokens</td><td><code>auth-service</code></td></tr><tr><td>Candidate profile management</td><td>Create and retrieve candidate profiles</td><td><code>candidate-service</code></td></tr><tr><td>Job management</td><td>Create and retrieve job postings</td><td><code>job-service</code></td></tr><tr><td>Recruiter and company management</td><td>Create recruiters, manage company references, list companies</td><td><code>recruiter-service</code></td></tr><tr><td>Job application flow</td><td>Apply candidate profiles to jobs and track application records</td><td><code>application-service</code></td></tr><tr><td>Search</td><td>Index candidate and job events into Elasticsearch and query them</td><td><code>search-service-elastic</code></td></tr><tr><td>Notification</td><td>Send emails directly by REST or asynchronously through Kafka events</td><td><code>notification-service</code></td></tr><tr><td>Discovery and administration</td><td>Register services, view service health, inspect metrics/logs</td><td><code>eureka-server</code>, <code>admin-server</code>, Prometheus, Grafana</td></tr><tr><td>Operations dashboard</td><td>React/Vite dashboard for viewing local service and monitoring links</td><td><code>ops-dashboard-ui</code></td></tr></tbody></table>
+<h3 id="high-level-architecture">High-Level Architecture</h3>
+<div class="diagram-block"><div class="diagram-title">Diagram</div><pre class="mermaid">flowchart LR
+    Client[API Clients / Postman / React UI] --&gt; Auth[auth-service]
+    Client --&gt; Candidate[candidate-service]
+    Client --&gt; Job[job-service]
+    Client --&gt; Recruiter[recruiter-service]
+    Client --&gt; Application[application-service]
+    Client --&gt; Search[search-service-elastic]
+    Client --&gt; Notification[notification-service]
+
+    Auth --&gt; MySQL[(MySQL auth-db)]
+    Candidate --&gt; MongoCandidate[(MongoDB candidate-db)]
+    Job --&gt; MongoJob[(MongoDB job-db)]
+    Recruiter --&gt; MongoRecruiter[(MongoDB recruiter-db)]
+    Application --&gt; MongoApplication[(MongoDB application-db)]
+
+    Candidate --&gt; Kafka[(Kafka)]
+    Job --&gt; Kafka
+    Application --&gt; Kafka
+    Kafka --&gt; Search
+    Kafka --&gt; Notification
+    Search --&gt; Elasticsearch[(Elasticsearch)]
+    Search --&gt; Redis[(Redis cache)]
+
+    Auth --&gt; Eureka[Eureka Server]
+    Candidate --&gt; Eureka
+    Job --&gt; Eureka
+    Recruiter --&gt; Eureka
+    Application --&gt; Eureka
+    Search --&gt; Eureka
+    Notification --&gt; Eureka
+    Admin[Spring Boot Admin] --&gt; Eureka
+
+    Prometheus[Prometheus] --&gt; Actuator[Actuator endpoints]
+    Grafana[Grafana] --&gt; Prometheus
+    Zipkin[Zipkin] -. optional traces .-&gt; Auth</pre></div>
+<h3 id="repository-modules">Repository Modules</h3>
+<p>The root Maven aggregator is <code>pom.xml</code>. Active modules:</p>
+<table><thead><tr><th>Module</th><th>Purpose</th></tr></thead><tbody><tr><td><code>proj3-common-module</code></td><td>Shared DTOs, JWT parsing, JWT filter, shared security user details</td></tr><tr><td><code>eureka-server</code></td><td>Netflix Eureka service registry</td></tr><tr><td><code>admin-server</code></td><td>Spring Boot Admin server</td></tr><tr><td><code>auth-service</code></td><td>User persistence, login, JWT token creation</td></tr><tr><td><code>candidate-service</code></td><td>Candidate profile REST API and profile-created events</td></tr><tr><td><code>job-service</code></td><td>Job REST API, job-created events, application job validation</td></tr><tr><td><code>recruiter-service</code></td><td>Recruiter and company REST API</td></tr><tr><td><code>application-service</code></td><td>Job application REST API and Kafka validation workflow</td></tr><tr><td><code>search-service-elastic</code></td><td>Active Elasticsearch-backed search service</td></tr><tr><td><code>notification-service</code></td><td>Email REST API and Kafka email consumer</td></tr><tr><td><code>ops-dashboard-ui</code></td><td>React/Vite local operations dashboard</td></tr></tbody></table>
+<p>Inactive/legacy module:</p>
+<table><thead><tr><th>Module</th><th>Status</th></tr></thead><tbody><tr><td><code>search-service</code></td><td>Cassandra-backed search implementation. It exists in the repository but is commented out in the root Maven module list.</td></tr></tbody></table>
+<h2 id="2-technology-stack">2. Technology Stack</h2>
+<h3 id="languages-and-runtime">Languages and Runtime</h3>
+<table><thead><tr><th>Area</th><th>Technology</th></tr></thead><tbody><tr><td>Backend language</td><td>Java 17 target</td></tr><tr><td>Backend framework</td><td>Spring Boot 2.7.x</td></tr><tr><td>Frontend language</td><td>JavaScript, JSX</td></tr><tr><td>Frontend framework</td><td>React 18, Vite 5</td></tr><tr><td>Build tool</td><td>Maven, Maven Wrapper in modules</td></tr><tr><td>Container runtime</td><td>Docker, Docker Compose</td></tr><tr><td>Optional orchestration</td><td>Kubernetes, Minikube manifests</td></tr></tbody></table>
+<h3 id="backend-libraries-and-frameworks">Backend Libraries and Frameworks</h3>
+<table><thead><tr><th>Category</th><th>Libraries</th></tr></thead><tbody><tr><td>REST APIs</td><td>Spring MVC, Spring Boot Starter Web</td></tr><tr><td>Security</td><td>Spring Security, JWT via <code>io.jsonwebtoken:jjwt</code></td></tr><tr><td>Persistence</td><td>Spring Data JPA, Spring Data MongoDB</td></tr><tr><td>Messaging</td><td>Spring Kafka</td></tr><tr><td>Discovery</td><td>Spring Cloud Netflix Eureka</td></tr><tr><td>Admin dashboard</td><td>Spring Boot Admin 2.7.16</td></tr><tr><td>API documentation</td><td>Springdoc OpenAPI UI 1.7.0</td></tr><tr><td>Observability</td><td>Spring Boot Actuator, Micrometer Prometheus, Spring Cloud Sleuth, Zipkin</td></tr><tr><td>Audit</td><td>JaVers SQL and Mongo starters</td></tr><tr><td>Caching</td><td>Spring Data Redis, Redis cache manager</td></tr><tr><td>Search</td><td>Elasticsearch Java API client</td></tr><tr><td>Mail</td><td>Spring Boot Starter Mail</td></tr><tr><td>Tests</td><td>Spring Boot Test, JUnit 4, JUnit 5, Mockito, Spring Kafka Test</td></tr><tr><td>Utility</td><td>Lombok</td></tr></tbody></table>
+<h3 id="data-stores">Data Stores</h3>
+<table><thead><tr><th>Store</th><th>Usage</th></tr></thead><tbody><tr><td>MySQL 8</td><td>Auth user and role data</td></tr><tr><td>MongoDB 6</td><td>Candidate, job, recruiter, company, application data</td></tr><tr><td>Elasticsearch 8.3.2</td><td>Search indices for jobs and candidates</td></tr><tr><td>Redis 7</td><td>Search service cache</td></tr><tr><td>Kafka 7.4.0</td><td>Domain events and asynchronous integration</td></tr></tbody></table>
+<h3 id="third-party-and-infrastructure-integrations">Third-Party and Infrastructure Integrations</h3>
+<table><thead><tr><th>Integration</th><th>Purpose</th></tr></thead><tbody><tr><td>Gmail SMTP</td><td>Email sending in <code>notification-service</code></td></tr><tr><td>Prometheus</td><td>Scrape Actuator metrics</td></tr><tr><td>Grafana</td><td>Dashboards over Prometheus</td></tr><tr><td>Zipkin</td><td>Distributed tracing target when enabled</td></tr><tr><td>Kafdrop</td><td>Kafka topic/browser UI</td></tr><tr><td>Postman</td><td>API collection and local environment</td></tr><tr><td>Docker Desktop</td><td>Local container runtime</td></tr><tr><td>Kubernetes/Minikube</td><td>Optional deployment target</td></tr></tbody></table>
+<h2 id="3-system-architecture">3. System Architecture</h2>
+<h3 id="microservices-overview">Microservices Overview</h3>
+<table><thead><tr><th>Service</th><th>Port</th><th>Persistence</th><th>Main dependencies</th><th>Events</th></tr></thead><tbody><tr><td><code>eureka-server</code></td><td>8761</td><td>None</td><td>Spring Cloud Eureka</td><td>None</td></tr><tr><td><code>admin-server</code></td><td>9090</td><td>None</td><td>Eureka, Actuator clients</td><td>None</td></tr><tr><td><code>auth-service</code></td><td>8070</td><td>MySQL</td><td>Spring Security, JWT, JaVers SQL</td><td>None</td></tr><tr><td><code>candidate-service</code></td><td>8082</td><td>MongoDB</td><td>Kafka, JWT filter, JaVers Mongo</td><td>Produces <code>candidate-events</code>, <code>notification-events</code></td></tr><tr><td><code>job-service</code></td><td>8083</td><td>MongoDB</td><td>Kafka, JWT filter, JaVers Mongo</td><td>Produces <code>job-events</code>, <code>notification-events</code>, consumes <code>application-events</code></td></tr><tr><td><code>recruiter-service</code></td><td>8084</td><td>MongoDB</td><td>JWT filter, JaVers Mongo</td><td>None currently</td></tr><tr><td><code>application-service</code></td><td>8085</td><td>MongoDB</td><td>Kafka, JWT filter, JaVers Mongo</td><td>Produces <code>application-events</code>, consumes <code>application-response-events</code></td></tr><tr><td><code>search-service-elastic</code></td><td>8081 container, 8088 local host in compose</td><td>Elasticsearch, Redis</td><td>Kafka, JWT filter</td><td>Consumes <code>candidate-events</code>, <code>job-events</code></td></tr><tr><td><code>notification-service</code></td><td>8087</td><td>None</td><td>Kafka, SMTP</td><td>Consumes <code>notification-events</code></td></tr><tr><td><code>ops-dashboard-ui</code></td><td>3000</td><td>None</td><td>React, Vite</td><td>Browser only</td></tr></tbody></table>
+<h3 id="service-communication-flow">Service Communication Flow</h3>
+<p>Communication is split between synchronous REST and asynchronous Kafka.</p>
+<p>Synchronous REST:</p>
+<table><thead><tr><th>Caller</th><th>Target</th><th>Purpose</th></tr></thead><tbody><tr><td>Client/Postman/React</td><td><code>auth-service</code></td><td>Register/login and obtain JWT</td></tr><tr><td>Client/Postman/React</td><td>Domain services</td><td>Candidate, job, recruiter, application, search, notification APIs</td></tr><tr><td>Prometheus</td><td>All Actuator-enabled services</td><td>Metrics scraping</td></tr><tr><td>Spring Boot Admin</td><td>All registered services</td><td>Health, metadata, logs, metrics</td></tr></tbody></table>
+<p>Asynchronous Kafka:</p>
+<table><thead><tr><th>Topic</th><th>Producer</th><th>Consumer</th><th>Payload</th></tr></thead><tbody><tr><td><code>candidate-events</code></td><td><code>candidate-service</code></td><td><code>search-service-elastic</code></td><td><code>CandidateDTO</code></td></tr><tr><td><code>job-events</code></td><td><code>job-service</code></td><td><code>search-service-elastic</code></td><td><code>JobDTO</code></td></tr><tr><td><code>notification-events</code></td><td><code>candidate-service</code>, <code>job-service</code></td><td><code>notification-service</code></td><td><code>EmailDto</code></td></tr><tr><td><code>application-events</code></td><td><code>application-service</code></td><td><code>job-service</code></td><td><code>JobRequest</code></td></tr><tr><td><code>application-response-events</code></td><td><code>job-service</code></td><td><code>application-service</code></td><td><code>ApplicationResponse</code></td></tr></tbody></table>
+<h3 id="api-gateway-configuration">API Gateway Configuration</h3>
+<p>There is no dedicated API Gateway service in the active Maven modules. External clients currently call service ports directly:</p>
+<table><thead><tr><th>Service</th><th>Typical local URL</th></tr></thead><tbody><tr><td>Auth</td><td><code>http://localhost:8070</code></td></tr><tr><td>Candidate</td><td><code>http://localhost:8082</code></td></tr><tr><td>Job</td><td><code>http://localhost:8083</code></td></tr><tr><td>Recruiter</td><td><code>http://localhost:8084</code></td></tr><tr><td>Application</td><td><code>http://localhost:8085</code></td></tr><tr><td>Search</td><td><code>http://localhost:8088</code> in Docker Compose/local host mapping</td></tr><tr><td>Notification</td><td><code>http://localhost:8087</code></td></tr></tbody></table>
+<p>Kubernetes ingress manifests exist under <code>k8s/</code>, but they do not replace a code-level Spring Cloud Gateway module. If a single external API hostname is required, use Kubernetes ingress or add a Spring Cloud Gateway service with route definitions for each microservice.</p>
+<h3 id="service-dependencies">Service Dependencies</h3>
+<div class="diagram-block"><div class="diagram-title">Diagram</div><pre class="mermaid">flowchart TD
+    Eureka --&gt; Admin
+    Eureka --&gt; Auth
+    Eureka --&gt; Candidate
+    Eureka --&gt; Job
+    Eureka --&gt; Recruiter
+    Eureka --&gt; Application
+    Eureka --&gt; Search
+    Eureka --&gt; Notification
+
+    MySQL --&gt; Auth
+    MongoDB --&gt; Candidate
+    MongoDB --&gt; Job
+    MongoDB --&gt; Recruiter
+    MongoDB --&gt; Application
+    Kafka --&gt; Candidate
+    Kafka --&gt; Job
+    Kafka --&gt; Application
+    Kafka --&gt; Search
+    Kafka --&gt; Notification
+    Elasticsearch --&gt; Search
+    Redis --&gt; Search
+    SMTP[Gmail SMTP] --&gt; Notification
+    Prometheus --&gt; Grafana</pre></div>
+<h3 id="database-relationships">Database Relationships</h3>
+<p>The application primarily follows database-per-service ownership.</p>
+<table><thead><tr><th>Service</th><th>Database</th><th>Main relationship</th></tr></thead><tbody><tr><td><code>auth-service</code></td><td>MySQL <code>auth-db</code></td><td><code>users</code> to <code>users_roles</code> through JPA element collection</td></tr><tr><td><code>candidate-service</code></td><td>MongoDB <code>candidate-db</code></td><td>Candidate documents are independent</td></tr><tr><td><code>job-service</code></td><td>MongoDB <code>job-db</code></td><td>Job documents are independent</td></tr><tr><td><code>recruiter-service</code></td><td>MongoDB <code>recruiter-db</code></td><td>Recruiter documents reference Company documents with Mongo <code>@DBRef</code></td></tr><tr><td><code>application-service</code></td><td>MongoDB <code>application-db</code></td><td>Application documents store <code>candidateId</code> and <code>jobId</code> references by value</td></tr><tr><td><code>search-service-elastic</code></td><td>Elasticsearch</td><td>Search documents are projections of Kafka events</td></tr></tbody></table>
+<h2 id="4-environment-setup">4. Environment Setup</h2>
+<h3 id="prerequisites">Prerequisites</h3>
+<p>Install:</p>
+<table><thead><tr><th>Tool</th><th>Recommended version</th><th>Notes</th></tr></thead><tbody><tr><td>JDK</td><td>17</td><td>Maven modules target Java 17. JDK 25 has also been verified locally in this workspace.</td></tr><tr><td>Maven</td><td>3.8+</td><td>Maven Wrapper exists in modules. Root Maven can use installed <code>mvn</code>.</td></tr><tr><td>Docker Desktop</td><td>Recent stable</td><td>Required for Docker Compose stack and local infra.</td></tr><tr><td>Docker Compose</td><td>V2</td><td>Invoked as <code>docker compose</code>.</td></tr><tr><td>Node.js</td><td>18+ or 20+</td><td>Required for <code>ops-dashboard-ui</code>.</td></tr><tr><td>npm</td><td>Bundled with Node</td><td>Required for React app install/build/dev.</td></tr><tr><td>Git</td><td>2.40+</td><td>Source control and CI operations.</td></tr><tr><td>Postman</td><td>Current desktop app</td><td>Optional API testing with included collection.</td></tr><tr><td>kubectl</td><td>Current stable</td><td>Optional Kubernetes deployment.</td></tr><tr><td>Minikube</td><td>Current stable</td><td>Optional local Kubernetes deployment.</td></tr></tbody></table>
+<h3 id="required-local-ports">Required Local Ports</h3>
+<table><thead><tr><th>Component</th><th>Host port</th></tr></thead><tbody><tr><td>Eureka</td><td>8761</td></tr><tr><td>Spring Boot Admin</td><td>9090</td></tr><tr><td>Auth service</td><td>8070</td></tr><tr><td>Candidate service</td><td>8082</td></tr><tr><td>Job service</td><td>8083</td></tr><tr><td>Recruiter service</td><td>8084</td></tr><tr><td>Application service</td><td>8085</td></tr><tr><td>Search service</td><td>8088 host mapping, 8081 inside service</td></tr><tr><td>Notification service</td><td>8087</td></tr><tr><td>MySQL</td><td>3306</td></tr><tr><td>MongoDB</td><td>27018 host mapping, 27017 inside container</td></tr><tr><td>Kafka</td><td>9092</td></tr><tr><td>Zookeeper</td><td>2181</td></tr><tr><td>Kafdrop</td><td>9000</td></tr><tr><td>Redis</td><td>6380 host mapping, 6379 inside container</td></tr><tr><td>Elasticsearch</td><td>9200</td></tr><tr><td>Zipkin</td><td>9411</td></tr><tr><td>Prometheus</td><td>9091</td></tr><tr><td>Grafana</td><td>3001</td></tr><tr><td>React operations dashboard</td><td>3000</td></tr></tbody></table>
+<h3 id="database-setup">Database Setup</h3>
+<p>The easiest local setup is Docker Compose:</p>
+<pre><code class="language-powershell">docker compose up -d mysql mongodb zookeeper kafka redis elasticsearch</code></pre>
+<p>MySQL defaults:</p>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Host</td><td><code>localhost</code></td></tr><tr><td>Port</td><td><code>3306</code></td></tr><tr><td>Database</td><td><code>auth-db</code></td></tr><tr><td>Root username</td><td><code>root</code></td></tr><tr><td>Root password</td><td><code>root</code></td></tr></tbody></table>
+<p>Mongo defaults:</p>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Host</td><td><code>localhost</code></td></tr><tr><td>Port</td><td><code>27018</code></td></tr><tr><td>Username</td><td><code>mongo</code></td></tr><tr><td>Password</td><td><code>mongo</code></td></tr><tr><td>Auth DB</td><td><code>admin</code></td></tr></tbody></table>
+<p>Redis defaults:</p>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Host</td><td><code>localhost</code></td></tr><tr><td>Port</td><td><code>6380</code></td></tr><tr><td>Password</td><td><code>redis-pass</code></td></tr></tbody></table>
+<p>Elasticsearch defaults:</p>
+<table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>URL</td><td><code>http://localhost:9200</code></td></tr><tr><td>Security</td><td>Disabled in Docker Compose</td></tr></tbody></table>
+<h2 id="5-build-and-deployment-guide">5. Build and Deployment Guide</h2>
+<h3 id="maven-build">Maven Build</h3>
+<p>From the repository root:</p>
+<pre><code class="language-powershell">mvn clean install -DskipTests</code></pre>
+<p>Run tests:</p>
+<pre><code class="language-powershell">mvn test</code></pre>
+<p>On Windows, if using an explicit JDK:</p>
+<pre><code class="language-powershell">$env:JAVA_HOME=&quot;C:\Program Files\Java\jdk-17&quot;
+mvn clean install</code></pre>
+<p>If using the module wrapper from a module directory:</p>
+<pre><code class="language-powershell">cd proj3-common-module
+.\mvnw.cmd -f ..\pom.xml clean install -DskipTests</code></pre>
+<h3 id="react-build">React Build</h3>
+<pre><code class="language-powershell">cd ops-dashboard-ui
+npm install
+npm run build</code></pre>
+<p>Start the React operations dashboard:</p>
+<pre><code class="language-powershell">cd ops-dashboard-ui
+npm run dev</code></pre>
+<p>Local URL:</p>
+<pre><code class="language-text">http://localhost:3000</code></pre>
+<h3 id="docker-build-and-run">Docker Build and Run</h3>
+<p>Build all service images through Docker Compose:</p>
+<pre><code class="language-powershell">docker compose build</code></pre>
+<p>Start the full Docker Compose stack:</p>
+<pre><code class="language-powershell">docker compose up -d --build</code></pre>
+<p>Check container status:</p>
+<pre><code class="language-powershell">docker compose ps</code></pre>
+<p>View logs:</p>
+<pre><code class="language-powershell">docker compose logs -f auth-service
+docker compose logs -f candidate-service
+docker compose logs -f search-service-elastic</code></pre>
+<p>Stop stack:</p>
+<pre><code class="language-powershell">docker compose down</code></pre>
+<p>The service Dockerfiles use Eclipse Temurin 17 JRE images and run a packaged Spring Boot jar:</p>
+<pre><code class="language-dockerfile">ENTRYPOINT [&quot;java&quot;, &quot;-jar&quot;, &quot;app.jar&quot;]</code></pre>
+<h3 id="local-script-startup">Local Script Startup</h3>
+<p>PowerShell scripts are available:</p>
+<pre><code class="language-powershell">.\scripts\start-local-services.ps1
+.\scripts\stop-local-services.ps1</code></pre>
+<p>The start script launches the Java services locally and writes process IDs to <code>logs/local-services.pids</code>.</p>
+<h3 id="kubernetes-deployment">Kubernetes Deployment</h3>
+<p>Kubernetes manifests exist under <code>k8s/</code>. The repository also includes <code>k8s/README.md</code> and <code>k8s/DEPLOYMENT.md</code>.</p>
+<p>Basic Minikube flow:</p>
+<pre><code class="language-powershell">minikube start
+kubectl create -f k8s/cores
+kubectl create -f k8s/services
+kubectl get pods
+kubectl get svc</code></pre>
+<p>If using Minikube-local Docker images:</p>
+<pre><code class="language-powershell">minikube docker-env | Invoke-Expression
+docker build -t candidate-service:latest .\candidate-service</code></pre>
+<p>Useful Kubernetes commands:</p>
+<pre><code class="language-powershell">kubectl logs deployment/candidate-service
+kubectl describe pod &lt;pod-name&gt;
+kubectl scale deployment candidate-service --replicas=2
+kubectl delete -f k8s/services
+kubectl delete -f k8s/cores</code></pre>
+<h3 id="cicd-process">CI/CD Process</h3>
+<p>Current GitHub Actions workflow:</p>
+<table><thead><tr><th>File</th><th>Behavior</th></tr></thead><tbody><tr><td><code>.github/workflows/maven.yml</code></td><td>Runs on push and pull request to <code>develop</code>; sets up Temurin JDK 17; runs <code>mvn clean install -DskipTests</code>.</td></tr></tbody></table>
+<p>Important CI note: the workflow file currently contains a stray line <code>=======</code>, which may make the YAML invalid. It also skips tests. Recommended pipeline:</p>
+<ol>
+<li>Checkout source.</li>
+<li>Set up JDK 17.</li>
+<li>Cache Maven dependencies.</li>
+<li>Run <code>mvn test</code>.</li>
+<li>Run <code>mvn clean package</code>.</li>
+<li>Set up Node and run <code>npm ci &amp;&amp; npm run build</code> in <code>ops-dashboard-ui</code>.</li>
+<li>Build Docker images.</li>
+<li>Run <code>docker compose config --quiet</code>.</li>
+<li>Push images to a registry.</li>
+<li>Deploy to Kubernetes using <code>kubectl apply</code> or Helm.</li>
+<li>Run smoke tests against <code>/actuator/health</code> and selected API endpoints.</li>
+</ol>
+<h2 id="6-configuration-management">6. Configuration Management</h2>
+<h3 id="configuration-files">Configuration Files</h3>
+<p>Each backend module owns its configuration under:</p>
+<pre><code class="language-text">&lt;module&gt;/src/main/resources/application.yml</code></pre>
+<p>Test configurations live under:</p>
+<pre><code class="language-text">&lt;module&gt;/src/test/resources/application.yml</code></pre>
+<p>The auth service also has:</p>
+<pre><code class="language-text">auth-service/src/main/resources/application-local.yml</code></pre>
+<h3 id="common-environment-variables">Common Environment Variables</h3>
+<table><thead><tr><th>Variable</th><th>Purpose</th><th>Default or common value</th></tr></thead><tbody><tr><td><code>APPLICATION_NAME</code></td><td>Spring application name override</td><td>Service-specific default</td></tr><tr><td><code>SERVER_PORT</code></td><td>Service port override</td><td>Service-specific default</td></tr><tr><td><code>SPRING_BOOT_ADMIN_CLIENT_URL</code></td><td>Admin server URL</td><td><code>http://localhost:9090</code></td></tr><tr><td><code>SPRING_BOOT_ADMIN_CLIENT_INSTANCE_SERVICE_URL</code></td><td>Admin service URL metadata</td><td><code>http://localhost:${server.port}</code></td></tr><tr><td><code>SPRING_BOOT_ADMIN_CLIENT_INSTANCE_MANAGEMENT_URL</code></td><td>Admin management URL metadata</td><td><code>http://localhost:${server.port}/actuator</code></td></tr><tr><td><code>SPRING_BOOT_ADMIN_CLIENT_INSTANCE_HEALTH_URL</code></td><td>Admin health URL metadata</td><td><code>http://localhost:${server.port}/actuator/health</code></td></tr><tr><td><code>EUREKA_CLIENT_SERVICEURL_DEFAULTZONE</code></td><td>Eureka registry URL</td><td><code>http://localhost:8761/eureka/</code></td></tr><tr><td><code>JWT_SECRET_KEY</code></td><td>Shared JWT signing/validation key</td><td><code>swa-proj1-jwt-secret</code> in development</td></tr><tr><td><code>LOG_FILE</code></td><td>External log file path</td><td><code>logs/&lt;service&gt;.log</code></td></tr><tr><td><code>ZIPKIN_ENABLED</code></td><td>Enable tracing export</td><td><code>false</code></td></tr><tr><td><code>ZIPKIN_URL</code></td><td>Zipkin endpoint</td><td><code>http://localhost:9411</code></td></tr></tbody></table>
+<h3 id="database-variables">Database Variables</h3>
+<p>Auth service:</p>
+<table><thead><tr><th>Variable</th><th>Purpose</th><th>Default</th></tr></thead><tbody><tr><td><code>MYSQL_URL</code></td><td>MySQL host</td><td><code>localhost</code></td></tr><tr><td><code>MYSQL_PORT</code></td><td>MySQL port</td><td><code>3306</code></td></tr><tr><td><code>MYSQL_DB_NAME</code></td><td>Database name</td><td><code>auth-db</code></td></tr><tr><td><code>MYSQL_USERNAME</code></td><td>DB username</td><td><code>root</code></td></tr><tr><td><code>MYSQL_PASSWORD</code></td><td>DB password</td><td><code>root</code></td></tr></tbody></table>
+<p>Mongo-backed services:</p>
+<table><thead><tr><th>Variable</th><th>Purpose</th><th>Example</th></tr></thead><tbody><tr><td><code>MONGO_URI</code></td><td>Full MongoDB URI</td><td><code>mongodb://mongo:mongo@localhost:27018/candidate-db?authSource=admin</code></td></tr></tbody></table>
+<p>Search service:</p>
+<table><thead><tr><th>Variable</th><th>Purpose</th><th>Default</th></tr></thead><tbody><tr><td><code>ELASTIC_HOST</code></td><td>Elasticsearch host</td><td><code>localhost</code></td></tr><tr><td><code>ELASTIC_PORT</code></td><td>Elasticsearch port</td><td><code>9200</code></td></tr><tr><td><code>ELASTIC_USERNAME</code></td><td>Optional username</td><td>Empty</td></tr><tr><td><code>ELASTIC_PASSWORD</code></td><td>Optional password</td><td>Empty</td></tr><tr><td><code>REDIS_HOST</code></td><td>Redis host</td><td><code>localhost</code></td></tr><tr><td><code>REDIS_PORT</code></td><td>Redis port</td><td><code>6380</code></td></tr><tr><td><code>REDIS_PASSWORD</code></td><td>Redis password</td><td><code>redis-pass</code></td></tr></tbody></table>
+<p>Notification service:</p>
+<table><thead><tr><th>Variable</th><th>Purpose</th></tr></thead><tbody><tr><td><code>MAIL_USERNAME</code></td><td>SMTP username/from address</td></tr><tr><td><code>MAIL_PASSWORD</code></td><td>SMTP password/app password</td></tr><tr><td><code>MAIL_PORT</code></td><td>SMTP port, default <code>465</code></td></tr><tr><td><code>SUPPORT_TEST_EMAIL</code></td><td>Optional test/support email</td></tr></tbody></table>
+<h3 id="kafka-variables">Kafka Variables</h3>
+<table><thead><tr><th>Variable</th><th>Purpose</th><th>Default</th></tr></thead><tbody><tr><td><code>KAFKA_BOOTSTRAP_SERVERS</code></td><td>Kafka bootstrap servers</td><td><code>localhost:9092</code></td></tr><tr><td><code>KAFKA_CONSUMER_GROUP_ID</code></td><td>Consumer group</td><td><code>services-group</code></td></tr><tr><td><code>KAFKA_ENABLE_LISTENERS</code></td><td>Enable/disable Kafka listeners</td><td><code>true</code></td></tr><tr><td><code>KAFKA_CANDIDATE_TOPIC</code></td><td>Candidate event topic</td><td><code>candidate-events</code></td></tr><tr><td><code>KAFKA_JOB_TOPIC</code></td><td>Job event topic</td><td><code>job-events</code></td></tr><tr><td><code>KAFKA_APPLICATION_TOPIC</code></td><td>Application request topic</td><td><code>application-events</code></td></tr><tr><td><code>KAFKA_APPLICATION_RESPONSE_TOPIC</code></td><td>Application response topic</td><td><code>application-response-events</code></td></tr><tr><td><code>KAFKA_NOTIFICATION_TOPIC</code></td><td>Email notification topic</td><td><code>notification-events</code></td></tr></tbody></table>
+<h3 id="secret-management">Secret Management</h3>
+<p>Current development defaults are stored in Compose files and application YAML through environment-variable defaults. For production:</p>
+<ol>
+<li>Remove hardcoded default secrets from deploy manifests.</li>
+<li>Store database passwords, Redis password, SMTP credentials, and JWT signing key in Kubernetes Secrets or a managed secret store.</li>
+<li>Use unique <code>JWT_SECRET_KEY</code> per environment.</li>
+<li>Rotate SMTP and database credentials periodically.</li>
+<li>Disable public exposure of Actuator sensitive endpoints unless behind authentication.</li>
+</ol>
+<h2 id="7-service-documentation">7. Service Documentation</h2>
+<h3 id="source-reference-map">Source Reference Map</h3>
+<table><thead><tr><th>Area</th><th>Primary source references</th></tr></thead><tbody><tr><td>Shared DTOs and JWT filter</td><td><code>proj3-common-module/src/main/java/com/swa/proj3commonmodule/dto</code>, <code>proj3-common-module/src/main/java/com/swa/proj3commonmodule/security</code></td></tr><tr><td>Eureka server</td><td><code>eureka-server/src/main/java</code>, <code>eureka-server/src/main/resources/application.yml</code></td></tr><tr><td>Admin server</td><td><code>admin-server/src/main/java</code>, <code>admin-server/src/main/resources/application.yml</code></td></tr><tr><td>Auth API and JWT creation</td><td><code>auth-service/src/main/java/com/example/authservice/controller/AuthenticationController.java</code>, <code>auth-service/src/main/java/com/example/authservice/service/auth/AuthenticationServiceImpl.java</code>, <code>auth-service/src/main/java/com/example/authservice/security/JwtTokenProvider.java</code>, <code>auth-service/src/main/java/com/example/authservice/config/WebSecurityConfig.java</code></td></tr><tr><td>Candidate API</td><td><code>candidate-service/src/main/java/com/swa/candidateservice/controller/CandidateController.java</code>, <code>candidate-service/src/main/java/com/swa/candidateservice/service/CandidateServiceImpl.java</code>, <code>candidate-service/src/main/java/com/swa/candidateservice/entity/Candidate.java</code></td></tr><tr><td>Job API and application validation listener</td><td><code>job-service/src/main/java/com/swa/jobservice/controller/JobController.java</code>, <code>job-service/src/main/java/com/swa/jobservice/service/JobServiceImpl.java</code>, <code>job-service/src/main/java/com/swa/jobservice/config/JobListener.java</code>, <code>job-service/src/main/java/com/swa/jobservice/entity/Job.java</code></td></tr><tr><td>Recruiter API</td><td><code>recruiter-service/src/main/java/com/swa/recruiterservice/controller/RecruiterController.java</code>, <code>recruiter-service/src/main/java/com/swa/recruiterservice/service/RecruiterServiceImpl.java</code>, <code>recruiter-service/src/main/java/com/swa/recruiterservice/domain/Recruiter.java</code>, <code>recruiter-service/src/main/java/com/swa/recruiterservice/domain/Company.java</code></td></tr><tr><td>Application API and response listener</td><td><code>application-service/src/main/java/com/swa/application/controller/ApplicationController.java</code>, <code>application-service/src/main/java/com/swa/application/service/impl/ApplicationServiceImpl.java</code>, <code>application-service/src/main/java/com/swa/application/config/ApplicationListener.java</code>, <code>application-service/src/main/java/com/swa/application/model/Application.java</code></td></tr><tr><td>Search API and indexing</td><td><code>search-service-elastic/src/main/java/com/example/searchserviceelastic/controller/SearchController.java</code>, <code>search-service-elastic/src/main/java/com/example/searchserviceelastic/service/KafkaConsumerService.java</code>, <code>search-service-elastic/src/main/java/com/example/searchserviceelastic/service/impl/JobServiceImpl.java</code>, <code>search-service-elastic/src/main/java/com/example/searchserviceelastic/service/impl/CandidateServiceImpl.java</code>, <code>search-service-elastic/src/main/java/com/example/searchserviceelastic/config/ElasticConfig.java</code>, <code>search-service-elastic/src/main/java/com/example/searchserviceelastic/config/RedisConfig.java</code></td></tr><tr><td>Notification API and Kafka consumer</td><td><code>notification-service/src/main/java/com/swa/notificationservice/controller/NotificationController.java</code>, <code>notification-service/src/main/java/com/swa/notificationservice/service/EmailSenderService.java</code>, <code>notification-service/src/main/java/com/swa/notificationservice/consumer/NotificationConsumerService.java</code></td></tr><tr><td>Docker Compose operations</td><td><code>docker-compose.yml</code></td></tr><tr><td>Kubernetes operations</td><td><code>k8s/README.md</code>, <code>k8s/DEPLOYMENT.md</code>, <code>k8s/cores</code>, <code>k8s/services</code></td></tr><tr><td>Monitoring</td><td><code>monitoring/prometheus/prometheus.yml</code>, <code>monitoring/grafana/provisioning</code>, <code>monitoring/grafana/dashboards/swa-overview.json</code></td></tr><tr><td>Postman tests</td><td><code>postman/SWA_Microservices.postman_collection.json</code>, <code>postman/SWA_Local.postman_environment.json</code></td></tr><tr><td>React operations UI</td><td><code>ops-dashboard-ui/package.json</code>, <code>ops-dashboard-ui/src</code></td></tr></tbody></table>
+<h3 id="eureka-server">Eureka Server</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>eureka-server</code></td></tr><tr><td>Main class</td><td><code>EurekaServerApplication</code></td></tr><tr><td>Port</td><td>8761</td></tr><tr><td>Purpose</td><td>Service registry for Spring Cloud clients</td></tr><tr><td>Key annotation</td><td><code>@EnableEurekaServer</code></td></tr><tr><td>UI</td><td><code>http://localhost:8761</code></td></tr></tbody></table>
+<h3 id="admin-server">Admin Server</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>admin-server</code></td></tr><tr><td>Main class</td><td><code>AdminServerApplication</code></td></tr><tr><td>Port</td><td>9090</td></tr><tr><td>Purpose</td><td>Spring Boot Admin monitoring dashboard</td></tr><tr><td>Key annotation</td><td><code>@EnableAdminServer</code></td></tr><tr><td>UI</td><td><code>http://localhost:9090</code></td></tr></tbody></table>
+<h3 id="auth-service">Auth Service</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>auth-service</code></td></tr><tr><td>Port</td><td>8070</td></tr><tr><td>Persistence</td><td>MySQL</td></tr><tr><td>Key source files</td><td><code>AuthenticationController</code>, <code>AuthenticationServiceImpl</code>, <code>JwtTokenProvider</code>, <code>WebSecurityConfig</code>, <code>User</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/auth/create-user</code></td><td>Register user with default role <code>ROLE_CANDIDATE</code></td></tr><tr><td><code>POST</code></td><td><code>/auth/login</code></td><td>Authenticate and return JWT</td></tr></tbody></table>
+<p>Create user example:</p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;candidate@example.com&quot;,
+  &quot;password&quot;: &quot;Password123&quot;
+}</code></pre>
+<p>Login response example:</p>
+<pre><code class="language-json">{
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiJ9...&quot;
+}</code></pre>
+<h3 id="candidate-service">Candidate Service</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>candidate-service</code></td></tr><tr><td>Port</td><td>8082</td></tr><tr><td>Persistence</td><td>MongoDB <code>candidate-db</code></td></tr><tr><td>Events produced</td><td><code>candidate-events</code>, <code>notification-events</code></td></tr><tr><td>Key source files</td><td><code>CandidateController</code>, <code>CandidateServiceImpl</code>, <code>Candidate</code>, <code>CandidateRepository</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/create-candidate-profile</code></td><td>Create candidate profile</td></tr><tr><td><code>GET</code></td><td><code>/{id}</code></td><td>Get candidate by id</td></tr><tr><td><code>GET</code></td><td><code>/all</code></td><td>List all candidates</td></tr></tbody></table>
+<p>Create candidate example:</p>
+<pre><code class="language-json">{
+  &quot;fullName&quot;: &quot;Jane Candidate&quot;,
+  &quot;email&quot;: &quot;jane@example.com&quot;,
+  &quot;summary&quot;: &quot;Java backend engineer&quot;,
+  &quot;skillDesc&quot;: &quot;Java, Spring Boot, Kafka&quot;,
+  &quot;address&quot;: &quot;Chicago, IL&quot;
+}</code></pre>
+<h3 id="job-service">Job Service</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>job-service</code></td></tr><tr><td>Port</td><td>8083</td></tr><tr><td>Persistence</td><td>MongoDB <code>job-db</code></td></tr><tr><td>Events produced</td><td><code>job-events</code>, <code>notification-events</code>, <code>application-response-events</code></td></tr><tr><td>Events consumed</td><td><code>application-events</code></td></tr><tr><td>Key source files</td><td><code>JobController</code>, <code>JobServiceImpl</code>, <code>JobListener</code>, <code>Job</code>, <code>JobRepository</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/create</code></td><td>Create job</td></tr><tr><td><code>GET</code></td><td><code>/{id}</code></td><td>Get job by id</td></tr><tr><td><code>GET</code></td><td><code>/all</code></td><td>List all jobs</td></tr></tbody></table>
+<p>Create job example:</p>
+<pre><code class="language-json">{
+  &quot;title&quot;: &quot;Senior Java Developer&quot;,
+  &quot;description&quot;: &quot;Build Spring Boot microservices&quot;,
+  &quot;position&quot;: &quot;Backend Engineer&quot;,
+  &quot;category&quot;: &quot;Engineering&quot;,
+  &quot;skills&quot;: [&quot;Java&quot;, &quot;Spring Boot&quot;, &quot;Kafka&quot;]
+}</code></pre>
+<h3 id="recruiter-service">Recruiter Service</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>recruiter-service</code></td></tr><tr><td>Port</td><td>8084</td></tr><tr><td>Persistence</td><td>MongoDB <code>recruiter-db</code></td></tr><tr><td>Key source files</td><td><code>RecruiterController</code>, <code>RecruiterServiceImpl</code>, <code>Recruiter</code>, <code>Company</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/create-recruiter</code></td><td>Create recruiter and link companies</td></tr><tr><td><code>GET</code></td><td><code>/all</code></td><td>List recruiters</td></tr><tr><td><code>GET</code></td><td><code>/companies</code></td><td>List companies</td></tr></tbody></table>
+<p>Create recruiter example:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;Alex Recruiter&quot;,
+  &quot;email&quot;: &quot;alex@example.com&quot;,
+  &quot;phone&quot;: &quot;555-0101&quot;,
+  &quot;recruiterCompany&quot;: &quot;Acme Talent&quot;,
+  &quot;companies&quot;: [
+    { &quot;name&quot;: &quot;acme&quot; },
+    { &quot;name&quot;: &quot;globex&quot; }
+  ]
+}</code></pre>
+<h3 id="application-service">Application Service</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>application-service</code></td></tr><tr><td>Port</td><td>8085</td></tr><tr><td>Persistence</td><td>MongoDB <code>application-db</code></td></tr><tr><td>Events produced</td><td><code>application-events</code></td></tr><tr><td>Events consumed</td><td><code>application-response-events</code></td></tr><tr><td>Key source files</td><td><code>ApplicationController</code>, <code>ApplicationServiceImpl</code>, <code>ApplicationListener</code>, <code>Application</code>, <code>ApplicationRepository</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/apply/status</code></td><td>Basic running status</td></tr><tr><td><code>POST</code></td><td><code>/apply</code></td><td>Submit application</td></tr><tr><td><code>GET</code></td><td><code>/apply</code></td><td>List applications</td></tr><tr><td><code>GET</code></td><td><code>/apply/{id}</code></td><td>Get application by id</td></tr><tr><td><code>PUT</code></td><td><code>/apply</code></td><td>Update application</td></tr></tbody></table>
+<p>Create application example:</p>
+<pre><code class="language-json">{
+  &quot;resumeVersion&quot;: 1.0,
+  &quot;candidateId&quot;: &quot;candidate-id&quot;,
+  &quot;jobId&quot;: &quot;job-id&quot;,
+  &quot;date&quot;: &quot;2026-06-13&quot;,
+  &quot;status&quot;: true
+}</code></pre>
+<h3 id="search-service-elastic">Search Service Elastic</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>search-service-elastic</code></td></tr><tr><td>Port</td><td>8081 inside service, 8088 host mapping in Docker Compose</td></tr><tr><td>Persistence</td><td>Elasticsearch, Redis cache</td></tr><tr><td>Events consumed</td><td><code>candidate-events</code>, <code>job-events</code></td></tr><tr><td>Key source files</td><td><code>SearchController</code>, <code>KafkaConsumerService</code>, <code>JobServiceImpl</code>, <code>CandidateServiceImpl</code>, <code>ElasticConfig</code>, <code>RedisConfig</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>GET</code></td><td><code>/job/all?title=&lt;text&gt;</code></td><td>Search jobs by title query</td></tr><tr><td><code>GET</code></td><td><code>/job/{jobId}</code></td><td>Get indexed job by id</td></tr><tr><td><code>GET</code></td><td><code>/candidate/all?fullName=&lt;text&gt;</code></td><td>Search candidates by name query</td></tr><tr><td><code>GET</code></td><td><code>/candidate/{candidateId}</code></td><td>Get indexed candidate by id</td></tr><tr><td><code>GET</code></td><td><code>/test/job/save</code></td><td>Test endpoint to save a sample job</td></tr><tr><td><code>GET</code></td><td><code>/test/candidate/save</code></td><td>Test endpoint to save a sample candidate</td></tr></tbody></table>
+<h3 id="notification-service">Notification Service</h3>
+<table><thead><tr><th>Item</th><th>Detail</th></tr></thead><tbody><tr><td>Module</td><td><code>notification-service</code></td></tr><tr><td>Port</td><td>8087</td></tr><tr><td>External integration</td><td>Gmail SMTP</td></tr><tr><td>Events consumed</td><td><code>notification-events</code></td></tr><tr><td>Key source files</td><td><code>NotificationController</code>, <code>EmailSenderService</code>, <code>NotificationConsumerService</code></td></tr></tbody></table>
+<p>APIs:</p>
+<table><thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td><code>POST</code></td><td><code>/notification/candidate/send-email</code></td><td>Send email to candidate</td></tr><tr><td><code>POST</code></td><td><code>/notification/recruiter/send-email</code></td><td>Send email to recruiter</td></tr></tbody></table>
+<p>Email example:</p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;recipient@example.com&quot;,
+  &quot;subject&quot;: &quot;Profile Created&quot;,
+  &quot;message&quot;: &quot;Your profile has been created successfully.&quot;
+}</code></pre>
+<h2 id="8-database-documentation">8. Database Documentation</h2>
+<h3 id="mysql-schema">MySQL Schema</h3>
+<p>Auth service owns MySQL database <code>auth-db</code>.</p>
+<p>Primary JPA entity:</p>
+<table><thead><tr><th>Entity</th><th>Table</th><th>Fields</th></tr></thead><tbody><tr><td><code>User</code></td><td>Usually generated as <code>user</code> or <code>users</code> depending on JPA naming settings</td><td><code>id</code>, <code>username</code>, <code>password</code></td></tr><tr><td><code>User.roles</code></td><td><code>users_roles</code></td><td><code>user_id</code>, <code>roles</code></td></tr></tbody></table>
+<p>The <code>username</code> column is unique. Passwords are stored using BCrypt.</p>
+<p>JaVers SQL audit tables may also be created by the JaVers starter, for example commit, global id, and snapshot tables.</p>
+<p>No stored procedures or SQL functions were found in the source code.</p>
+<h3 id="mongodb-collections">MongoDB Collections</h3>
+<table><thead><tr><th>Service</th><th>Database</th><th>Collection</th><th>Fields</th></tr></thead><tbody><tr><td>Candidate</td><td><code>candidate-db</code></td><td><code>Candidate</code></td><td><code>candidateID</code>, <code>fullName</code>, <code>email</code>, <code>summary</code>, <code>skillDesc</code>, <code>address</code></td></tr><tr><td>Job</td><td><code>job-db</code></td><td><code>Job</code></td><td><code>jobId</code>, <code>title</code>, <code>description</code>, <code>position</code>, <code>category</code>, <code>skills</code></td></tr><tr><td>Recruiter</td><td><code>recruiter-db</code></td><td><code>Recruiter</code></td><td><code>recruiterId</code>, <code>name</code>, <code>email</code>, <code>phone</code>, <code>recruiterCompany</code>, <code>companies</code></td></tr><tr><td>Recruiter</td><td><code>recruiter-db</code></td><td><code>Company</code></td><td><code>companyId</code>, <code>name</code>, <code>recruiters</code></td></tr><tr><td>Application</td><td><code>application-db</code></td><td><code>Application</code></td><td><code>id</code>, <code>resumeVersion</code>, <code>candidateId</code>, <code>jobId</code>, <code>date</code>, <code>version</code>, <code>status</code></td></tr></tbody></table>
+<p>Relationships:</p>
+<table><thead><tr><th>Relationship</th><th>Implementation</th></tr></thead><tbody><tr><td>Recruiter to Company</td><td>Mongo <code>@DBRef List&lt;Company&gt;</code></td></tr><tr><td>Company to Recruiter</td><td>Mongo <code>@DBRef List&lt;Recruiter&gt;</code> with JSON ignored getter/setter</td></tr><tr><td>Application to Candidate</td><td>Stores <code>candidateId</code> as scalar value</td></tr><tr><td>Application to Job</td><td>Stores <code>jobId</code> as scalar value</td></tr></tbody></table>
+<p>Indexes:</p>
+<table><thead><tr><th>Collection</th><th>Index</th></tr></thead><tbody><tr><td><code>Application</code></td><td><code>resumeVersion</code> has <code>@Indexed(unique = true)</code></td></tr><tr><td>Mongo repositories</td><td>Service-specific generated <code>_id</code> index</td></tr></tbody></table>
+<h3 id="elasticsearch-indices">Elasticsearch Indices</h3>
+<table><thead><tr><th>Index</th><th>Entity</th><th>Fields</th></tr></thead><tbody><tr><td><code>job_index</code></td><td><code>JobEntity</code></td><td><code>jobId</code>, <code>title</code>, <code>description</code></td></tr><tr><td><code>candidate_index</code></td><td><code>CandidateEntity</code></td><td><code>candidateId</code>, <code>fullName</code>, <code>summary</code>, <code>address</code>, <code>skills</code></td></tr></tbody></table>
+<p>Search behavior:</p>
+<table><thead><tr><th>Query</th><th>Implementation</th></tr></thead><tbody><tr><td>Job search</td><td>Query string search over <code>job_index</code> with title query</td></tr><tr><td>Candidate search</td><td>Query string search over <code>candidate_index</code> with full name query</td></tr></tbody></table>
+<h3 id="redis-cache">Redis Cache</h3>
+<p>The active search service uses Redis through Spring Cache.</p>
+<table><thead><tr><th>Cache</th><th>Key</th><th>Purpose</th></tr></thead><tbody><tr><td><code>jobs</code></td><td>Job title or job id depending on method</td><td>Cache job search/get results</td></tr><tr><td><code>candidates</code></td><td>Candidate full name or candidate id depending on method</td><td>Cache candidate search/get results</td></tr></tbody></table>
+<p>The Redis configuration uses JSON serialization and disables null value caching.</p>
+<h3 id="optimization-notes">Optimization Notes</h3>
+<p>Recommended future improvements:</p>
+<ol>
+<li>Add compound index for applications on <code>{candidateId, jobId}</code> to enforce duplicate prevention at database level.</li>
+<li>Review <code>resumeVersion</code> as a unique field because multiple candidates may realistically have the same resume version number.</li>
+<li>Add explicit Elasticsearch mappings for searchable text fields and keyword IDs.</li>
+<li>Add database migration tooling for MySQL and controlled MongoDB index creation.</li>
+<li>Add pagination to list endpoints and search endpoints.</li>
+</ol>
+<h2 id="9-security-implementation">9. Security Implementation</h2>
+<h3 id="authentication-and-authorization">Authentication and Authorization</h3>
+<p>Authentication is implemented in <code>auth-service</code>:</p>
+<ol>
+<li>User submits <code>email</code> and <code>password</code> to <code>/auth/login</code>.</li>
+<li>Spring Security <code>AuthenticationManager</code> validates credentials.</li>
+<li><code>JwtTokenProvider</code> creates an HS256 JWT.</li>
+<li>JWT contains <code>userId</code>, <code>username</code>, and serialized roles.</li>
+<li>Client passes the JWT as <code>Authorization: Bearer &lt;token&gt;</code> to protected services.</li>
+</ol>
+<h3 id="spring-security-configuration">Spring Security Configuration</h3>
+<p><code>auth-service</code> permits:</p>
+<table><thead><tr><th>Path</th><th>Access</th></tr></thead><tbody><tr><td><code>/</code></td><td>Public</td></tr><tr><td><code>/actuator/**</code></td><td>Public</td></tr><tr><td><code>/auth/**</code></td><td>Public</td></tr><tr><td><code>/v3/api-docs/**</code></td><td>Public</td></tr><tr><td><code>/swagger-ui/**</code></td><td>Public</td></tr><tr><td><code>/swagger-ui.html</code></td><td>Public</td></tr></tbody></table>
+<p>Other auth-service endpoints require authentication.</p>
+<p>Domain services include the shared <code>JwtTokenFilter</code> from <code>proj3-common-module</code> and validate incoming bearer tokens using the configured <code>JWT_SECRET_KEY</code>.</p>
+<h3 id="jwt-implementation">JWT Implementation</h3>
+<table><thead><tr><th>Component</th><th>Source</th></tr></thead><tbody><tr><td>Token creation</td><td><code>auth-service/.../JwtTokenProvider.java</code></td></tr><tr><td>Token parsing</td><td><code>proj3-common-module/.../JwtTokenParser.java</code></td></tr><tr><td>Servlet filter</td><td><code>proj3-common-module/.../JwtTokenFilter.java</code></td></tr><tr><td>User details</td><td><code>proj3-common-module/.../CustomUserDetails.java</code></td></tr></tbody></table>
+<p>Token properties:</p>
+<table><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody><tr><td>Algorithm</td><td>HS256</td></tr><tr><td>Secret</td><td>Base64-decoded value of <code>JWT_SECRET_KEY</code></td></tr><tr><td>Default expiration</td><td><code>86400</code> seconds</td></tr><tr><td>Roles claim</td><td>JSON string containing roles</td></tr></tbody></table>
+<h3 id="oauth">OAuth</h3>
+<p>No OAuth provider integration was found in the source code.</p>
+<h3 id="encryption-and-ssl">Encryption and SSL</h3>
+<p>No application-level SSL/TLS configuration was found in the active service YAML. For production, terminate TLS at the ingress, load balancer, API Gateway, or service mesh, and use secure internal communication where required.</p>
+<h3 id="security-hardening-recommendations">Security Hardening Recommendations</h3>
+<ol>
+<li>Replace development defaults for JWT, DB, Redis, SMTP, Grafana, and Mongo credentials.</li>
+<li>Restrict CORS origins to approved frontend hostnames.</li>
+<li>Protect Actuator endpoints in non-local environments.</li>
+<li>Add authorization checks by role for write operations.</li>
+<li>Use HTTPS/TLS in production.</li>
+<li>Validate request DTOs with <code>jakarta.validation</code> or <code>javax.validation</code>.</li>
+<li>Add global exception handling to avoid leaking stack traces.</li>
+</ol>
+<h2 id="10-messaging-and-integration">10. Messaging and Integration</h2>
+<h3 id="kafka-topics">Kafka Topics</h3>
+<table><thead><tr><th>Topic</th><th>Purpose</th><th>Producer</th><th>Consumer</th></tr></thead><tbody><tr><td><code>candidate-events</code></td><td>Candidate profile indexing</td><td>Candidate service</td><td>Search service</td></tr><tr><td><code>job-events</code></td><td>Job indexing</td><td>Job service</td><td>Search service</td></tr><tr><td><code>notification-events</code></td><td>Email notifications</td><td>Candidate service, Job service</td><td>Notification service</td></tr><tr><td><code>application-events</code></td><td>Request job existence validation</td><td>Application service</td><td>Job service</td></tr><tr><td><code>application-response-events</code></td><td>Respond with job existence result</td><td>Job service</td><td>Application service</td></tr></tbody></table>
+<h3 id="kafka-payloads">Kafka Payloads</h3>
+<p>Shared payload classes live in <code>proj3-common-module</code>:</p>
+<table><thead><tr><th>Class</th><th>Purpose</th></tr></thead><tbody><tr><td><code>CandidateDTO</code></td><td>Candidate profile event/API data</td></tr><tr><td><code>JobDTO</code></td><td>Job event/API data</td></tr><tr><td><code>EmailDto</code></td><td>Email notification payload</td></tr><tr><td><code>JobRequest</code></td><td>Application service asks job service to validate a job</td></tr><tr><td><code>ApplicationResponse</code></td><td>Job service responds with job existence status</td></tr></tbody></table>
+<h3 id="redis-usage">Redis Usage</h3>
+<p>Redis is used by <code>search-service-elastic</code> for Spring Cache. It caches search results and entity reads for job and candidate projections.</p>
+<h3 id="elasticsearch-implementation">Elasticsearch Implementation</h3>
+<p>The active search service consumes Kafka events and writes to Elasticsearch:</p>
+<table><thead><tr><th>Event</th><th>Elasticsearch action</th></tr></thead><tbody><tr><td><code>CandidateDTO</code> from <code>candidate-events</code></td><td>Map to <code>CandidateEntity</code>, save in <code>candidate_index</code></td></tr><tr><td><code>JobDTO</code> from <code>job-events</code></td><td>Map to <code>JobEntity</code>, save in <code>job_index</code></td></tr></tbody></table>
+<h3 id="external-api-integrations">External API Integrations</h3>
+<table><thead><tr><th>Integration</th><th>Implementation</th></tr></thead><tbody><tr><td>Gmail SMTP</td><td><code>notification-service</code> uses <code>JavaMailSender</code></td></tr><tr><td>Spring Boot Admin</td><td>Clients register via admin client configuration</td></tr><tr><td>Eureka</td><td>Services register through Spring Cloud Netflix Eureka</td></tr><tr><td>Prometheus</td><td>Scrapes Actuator Prometheus endpoint</td></tr><tr><td>Grafana</td><td>Provisioned datasource and dashboard under <code>monitoring/grafana</code></td></tr><tr><td>Zipkin</td><td>Sleuth Zipkin dependency exists; export disabled by default unless <code>ZIPKIN_ENABLED=true</code></td></tr></tbody></table>
+<h2 id="11-api-documentation">11. API Documentation</h2>
+<h3 id="swaggeropenapi">Swagger/OpenAPI</h3>
+<p>Springdoc is configured in active services. Typical URLs:</p>
+<table><thead><tr><th>Service</th><th>Swagger UI</th><th>OpenAPI JSON</th></tr></thead><tbody><tr><td>Auth</td><td><code>http://localhost:8070/swagger-ui.html</code></td><td><code>http://localhost:8070/v3/api-docs</code></td></tr><tr><td>Candidate</td><td><code>http://localhost:8082/swagger-ui.html</code></td><td><code>http://localhost:8082/v3/api-docs</code></td></tr><tr><td>Job</td><td><code>http://localhost:8083/swagger-ui.html</code></td><td><code>http://localhost:8083/v3/api-docs</code></td></tr><tr><td>Recruiter</td><td><code>http://localhost:8084/swagger-ui.html</code></td><td><code>http://localhost:8084/v3/api-docs</code></td></tr><tr><td>Application</td><td><code>http://localhost:8085/swagger-ui.html</code></td><td><code>http://localhost:8085/v3/api-docs</code></td></tr><tr><td>Search</td><td><code>http://localhost:8088/swagger-ui.html</code></td><td><code>http://localhost:8088/v3/api-docs</code></td></tr><tr><td>Notification</td><td><code>http://localhost:8087/swagger-ui.html</code></td><td><code>http://localhost:8087/v3/api-docs</code></td></tr></tbody></table>
+<h3 id="sample-api-flow">Sample API Flow</h3>
+<p>Register:</p>
+<pre><code class="language-powershell">curl -X POST http://localhost:8070/auth/create-user `
+  -H &quot;Content-Type: application/json&quot; `
+  -d &quot;{\&quot;email\&quot;:\&quot;candidate@example.com\&quot;,\&quot;password\&quot;:\&quot;Password123\&quot;}&quot;</code></pre>
+<p>Login:</p>
+<pre><code class="language-powershell">curl -X POST http://localhost:8070/auth/login `
+  -H &quot;Content-Type: application/json&quot; `
+  -d &quot;{\&quot;username\&quot;:\&quot;candidate@example.com\&quot;,\&quot;password\&quot;:\&quot;Password123\&quot;}&quot;</code></pre>
+<p>Create candidate:</p>
+<pre><code class="language-powershell">curl -X POST http://localhost:8082/create-candidate-profile `
+  -H &quot;Authorization: Bearer &lt;token&gt;&quot; `
+  -H &quot;Content-Type: application/json&quot; `
+  -d &quot;{\&quot;fullName\&quot;:\&quot;Jane Candidate\&quot;,\&quot;email\&quot;:\&quot;jane@example.com\&quot;,\&quot;summary\&quot;:\&quot;Java engineer\&quot;,\&quot;skillDesc\&quot;:\&quot;Java, Spring Boot\&quot;,\&quot;address\&quot;:\&quot;Chicago\&quot;}&quot;</code></pre>
+<p>Create job:</p>
+<pre><code class="language-powershell">curl -X POST http://localhost:8083/create `
+  -H &quot;Authorization: Bearer &lt;token&gt;&quot; `
+  -H &quot;Content-Type: application/json&quot; `
+  -d &quot;{\&quot;title\&quot;:\&quot;Java Developer\&quot;,\&quot;description\&quot;:\&quot;Build APIs\&quot;,\&quot;position\&quot;:\&quot;Backend\&quot;,\&quot;category\&quot;:\&quot;Engineering\&quot;,\&quot;skills\&quot;:[\&quot;Java\&quot;,\&quot;Spring Boot\&quot;]}&quot;</code></pre>
+<p>Apply to job:</p>
+<pre><code class="language-powershell">curl -X POST http://localhost:8085/apply `
+  -H &quot;Authorization: Bearer &lt;token&gt;&quot; `
+  -H &quot;Content-Type: application/json&quot; `
+  -d &quot;{\&quot;resumeVersion\&quot;:1.0,\&quot;candidateId\&quot;:\&quot;&lt;candidate-id&gt;\&quot;,\&quot;jobId\&quot;:\&quot;&lt;job-id&gt;\&quot;,\&quot;date\&quot;:\&quot;2026-06-13\&quot;,\&quot;status\&quot;:true}&quot;</code></pre>
+<p>Search jobs:</p>
+<pre><code class="language-powershell">curl &quot;http://localhost:8088/job/all?title=Java&quot; -H &quot;Authorization: Bearer &lt;token&gt;&quot;</code></pre>
+<h3 id="error-handling">Error Handling</h3>
+<p>Current behavior:</p>
+<table><thead><tr><th>Area</th><th>Behavior</th></tr></thead><tbody><tr><td>Authentication failures</td><td>Spring Security returns standard unauthorized response</td></tr><tr><td>JWT parsing</td><td>Shared parser sets request attributes such as <code>expired</code> or <code>invalid</code> and logs validation failures</td></tr><tr><td>Search missing entity</td><td>Search service throws <code>NotFoundException</code></td></tr><tr><td>Repository missing entity</td><td>Several services use default runtime exceptions or <code>Optional.get()</code> behavior</td></tr><tr><td>Kafka listener errors</td><td>Listener containers use Spring Kafka error handling configuration where defined</td></tr></tbody></table>
+<p>Recommended improvement: add a shared <code>@ControllerAdvice</code> error model with stable fields:</p>
+<pre><code class="language-json">{
+  &quot;timestamp&quot;: &quot;2026-06-13T10:15:30Z&quot;,
+  &quot;status&quot;: 404,
+  &quot;error&quot;: &quot;NOT_FOUND&quot;,
+  &quot;message&quot;: &quot;Job not found&quot;,
+  &quot;path&quot;: &quot;/job/123&quot;
+}</code></pre>
+<h2 id="12-commands-reference">12. Commands Reference</h2>
+<h3 id="maven">Maven</h3>
+<pre><code class="language-powershell">mvn clean
+mvn test
+mvn clean package
+mvn clean install -DskipTests
+mvn -pl candidate-service test
+mvn -pl candidate-service -am clean package</code></pre>
+<h3 id="docker">Docker</h3>
+<pre><code class="language-powershell">docker compose config --quiet
+docker compose build
+docker compose up -d --build
+docker compose ps
+docker compose logs -f
+docker compose logs -f job-service
+docker compose restart search-service-elastic
+docker compose down</code></pre>
+<h3 id="kubernetes">Kubernetes</h3>
+<pre><code class="language-powershell">kubectl get pods
+kubectl get svc
+kubectl get deployment
+kubectl logs deployment/auth-service
+kubectl describe pod &lt;pod-name&gt;
+kubectl apply -f k8s/cores
+kubectl apply -f k8s/services
+kubectl delete -f k8s/services
+kubectl delete -f k8s/cores</code></pre>
+<h3 id="database">Database</h3>
+<p>MySQL:</p>
+<pre><code class="language-powershell">mysql -h localhost -P 3306 -u root -proot auth-db</code></pre>
+<p>MongoDB:</p>
+<pre><code class="language-powershell">mongosh &quot;mongodb://mongo:mongo@localhost:27018/candidate-db?authSource=admin&quot;</code></pre>
+<p>Redis:</p>
+<pre><code class="language-powershell">redis-cli -h localhost -p 6380 -a redis-pass ping</code></pre>
+<p>Elasticsearch:</p>
+<pre><code class="language-powershell">curl http://localhost:9200/_cluster/health
+curl http://localhost:9200/_cat/indices?v</code></pre>
+<p>Kafka:</p>
+<pre><code class="language-powershell">docker compose exec kafka kafka-topics --bootstrap-server kafka:29092 --list
+docker compose exec kafka kafka-console-consumer --bootstrap-server kafka:29092 --topic job-events --from-beginning</code></pre>
+<h3 id="monitoring">Monitoring</h3>
+<pre><code class="language-powershell">curl http://localhost:8070/actuator/health
+curl http://localhost:8082/actuator/prometheus
+curl http://localhost:9091/-/healthy
+curl http://localhost:9200/_cluster/health</code></pre>
+<p>Useful dashboards:</p>
+<table><thead><tr><th>Tool</th><th>URL</th><th>Credentials</th></tr></thead><tbody><tr><td>Eureka</td><td><code>http://localhost:8761</code></td><td>None</td></tr><tr><td>Spring Boot Admin</td><td><code>http://localhost:9090</code></td><td>None by default</td></tr><tr><td>React operations dashboard</td><td><code>http://localhost:3000</code></td><td>None</td></tr><tr><td>Kafdrop</td><td><code>http://localhost:9000</code></td><td>None</td></tr><tr><td>Prometheus</td><td><code>http://localhost:9091</code></td><td>None</td></tr><tr><td>Grafana</td><td><code>http://localhost:3001</code></td><td><code>admin</code> / <code>admin</code></td></tr><tr><td>Zipkin</td><td><code>http://localhost:9411</code></td><td>None</td></tr></tbody></table>
+<h2 id="13-troubleshooting-guide">13. Troubleshooting Guide</h2>
+<h3 id="service-does-not-start">Service Does Not Start</h3>
+<p>Checklist:</p>
+<ol>
+<li>Confirm required port is free.</li>
+<li>Confirm Docker infrastructure containers are up.</li>
+<li>Check service log in <code>logs/&lt;service&gt;.log</code>.</li>
+<li>Check <code>/actuator/health</code>.</li>
+<li>Verify environment variables for DB, Kafka, Redis, Elasticsearch, and JWT.</li>
+</ol>
+<p>Commands:</p>
+<pre><code class="language-powershell">docker compose ps
+docker compose logs -f mysql
+docker compose logs -f kafka
+Get-Content logs\candidate-service.log -Tail 200</code></pre>
+<h3 id="eureka-does-not-show-a-service">Eureka Does Not Show a Service</h3>
+<p>Possible causes:</p>
+<table><thead><tr><th>Cause</th><th>Resolution</th></tr></thead><tbody><tr><td>Service did not start</td><td>Check local service log</td></tr><tr><td>Wrong Eureka URL</td><td>Set <code>EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://localhost:8761/eureka/</code></td></tr><tr><td>Eureka not ready</td><td>Start Eureka before dependent services</td></tr><tr><td>Network mismatch in Docker</td><td>Use Compose service DNS name <code>eureka-server</code> inside containers</td></tr></tbody></table>
+<h3 id="kafka-events-not-consumed">Kafka Events Not Consumed</h3>
+<p>Checklist:</p>
+<ol>
+<li>Confirm Kafka and Zookeeper are running.</li>
+<li>Confirm topic names match environment variables.</li>
+<li>Confirm <code>KAFKA_ENABLE_LISTENERS=true</code>.</li>
+<li>Open Kafdrop at <code>http://localhost:9000</code>.</li>
+<li>Check consumer group lag.</li>
+</ol>
+<p>Common local issue: services running on host should use <code>localhost:9092</code>; services inside Docker Compose should use <code>kafka:29092</code>.</p>
+<h3 id="search-results-missing">Search Results Missing</h3>
+<p>Possible causes:</p>
+<table><thead><tr><th>Cause</th><th>Resolution</th></tr></thead><tbody><tr><td>Kafka event not produced</td><td>Check candidate/job service logs</td></tr><tr><td>Search consumer disabled</td><td>Set <code>KAFKA_ENABLE_LISTENERS=true</code></td></tr><tr><td>Elasticsearch unavailable</td><td>Check <code>http://localhost:9200/_cluster/health</code></td></tr><tr><td>Cache stale</td><td>Restart search service or clear Redis cache</td></tr><tr><td>Query too specific</td><td>Try broader title/name text</td></tr></tbody></table>
+<h3 id="mysql-connection-failure">MySQL Connection Failure</h3>
+<p>Check:</p>
+<pre><code class="language-powershell">docker compose logs -f mysql
+mysql -h localhost -P 3306 -u root -proot auth-db</code></pre>
+<p>Ensure <code>MYSQL_URL</code>, <code>MYSQL_PORT</code>, <code>MYSQL_DB_NAME</code>, <code>MYSQL_USERNAME</code>, and <code>MYSQL_PASSWORD</code> are correct.</p>
+<h3 id="mongo-connection-failure">Mongo Connection Failure</h3>
+<p>Check:</p>
+<pre><code class="language-powershell">docker compose logs -f mongodb
+mongosh &quot;mongodb://mongo:mongo@localhost:27018/admin&quot;</code></pre>
+<p>For host services, use <code>localhost:27018</code>. For Compose services, use <code>mongodb:27017</code>.</p>
+<h3 id="email-not-sent">Email Not Sent</h3>
+<p>Possible causes:</p>
+<table><thead><tr><th>Cause</th><th>Resolution</th></tr></thead><tbody><tr><td>Missing SMTP username/password</td><td>Set <code>MAIL_USERNAME</code> and <code>MAIL_PASSWORD</code></td></tr><tr><td>Gmail blocks password auth</td><td>Use an app password where required</td></tr><tr><td>Wrong port</td><td>Default config uses SSL port <code>465</code></td></tr><tr><td>Notification topic not consumed</td><td>Check Kafka listener logs</td></tr></tbody></table>
+<h3 id="react-app-issues">React App Issues</h3>
+<pre><code class="language-powershell">cd ops-dashboard-ui
+npm install
+npm run build
+npm run dev</code></pre>
+<p>If port 3000 is busy, stop the existing dev server or change the Vite port.</p>
+<h2 id="14-monitoring-and-maintenance">14. Monitoring and Maintenance</h2>
+<h3 id="health-checks">Health Checks</h3>
+<p>Every active Spring Boot service exposes Actuator health:</p>
+<pre><code class="language-text">http://localhost:&lt;port&gt;/actuator/health</code></pre>
+<p>Common endpoints:</p>
+<table><thead><tr><th>Endpoint</th><th>Purpose</th></tr></thead><tbody><tr><td><code>/actuator/health</code></td><td>Liveness/readiness style health</td></tr><tr><td><code>/actuator/info</code></td><td>Application info if configured</td></tr><tr><td><code>/actuator/metrics</code></td><td>Metric names</td></tr><tr><td><code>/actuator/prometheus</code></td><td>Prometheus scrape format</td></tr><tr><td><code>/actuator/logfile</code></td><td>Log file endpoint when configured</td></tr><tr><td><code>/actuator/mappings</code></td><td>Request mappings</td></tr><tr><td><code>/actuator/env</code></td><td>Environment values, protect in production</td></tr></tbody></table>
+<h3 id="logging-strategy">Logging Strategy</h3>
+<p>Services write external logs using:</p>
+<pre><code class="language-yaml">logging:
+  file:
+    name: ${LOG_FILE:logs/${spring.application.name}.log}</code></pre>
+<p>Local logs are stored under <code>logs/</code>. In Docker Compose, logs are also available through <code>docker compose logs</code>.</p>
+<p>Production recommendation:</p>
+<ol>
+<li>Write logs to stdout/stderr in containers.</li>
+<li>Use centralized collection such as Loki, ELK, CloudWatch, or OpenTelemetry Collector.</li>
+<li>Include trace IDs and service names in log patterns.</li>
+<li>Protect sensitive data in logs.</li>
+</ol>
+<h3 id="metrics-and-monitoring">Metrics and Monitoring</h3>
+<p>Monitoring stack:</p>
+<table><thead><tr><th>Component</th><th>Role</th></tr></thead><tbody><tr><td>Actuator</td><td>Exposes service health and metrics</td></tr><tr><td>Micrometer Prometheus registry</td><td>Renders metrics in Prometheus format</td></tr><tr><td>Prometheus</td><td>Scrapes service metrics</td></tr><tr><td>Grafana</td><td>Displays provisioned dashboards</td></tr><tr><td>Spring Boot Admin</td><td>Operational view of registered services</td></tr><tr><td>Zipkin</td><td>Trace viewer when tracing export is enabled</td></tr></tbody></table>
+<p>Grafana:</p>
+<pre><code class="language-text">URL: http://localhost:3001
+Username: admin
+Password: admin</code></pre>
+<h3 id="backup-and-recovery">Backup and Recovery</h3>
+<p>Recommended backup targets:</p>
+<table><thead><tr><th>Store</th><th>Backup approach</th></tr></thead><tbody><tr><td>MySQL</td><td><code>mysqldump</code>, managed DB snapshot, point-in-time recovery</td></tr><tr><td>MongoDB</td><td><code>mongodump</code>, managed snapshot</td></tr><tr><td>Elasticsearch</td><td>Snapshot repository</td></tr><tr><td>Redis</td><td>RDB/AOF if cache persistence is required</td></tr><tr><td>Kafka</td><td>Topic retention and broker volume backup if events must be recoverable</td></tr></tbody></table>
+<p>Local examples:</p>
+<pre><code class="language-powershell">docker compose exec mysql mysqldump -uroot -proot auth-db &gt; auth-db-backup.sql
+docker compose exec mongodb mongodump --username mongo --password mongo --authenticationDatabase admin --db candidate-db --out /tmp/mongo-backup</code></pre>
+<h2 id="15-developer-user-manual">15. Developer User Manual</h2>
+<h3 id="code-structure">Code Structure</h3>
+<p>Most backend services follow this shape:</p>
+<pre><code class="language-text">&lt;service&gt;/
+  Dockerfile
+  pom.xml
+  src/main/java/...
+    config/
+    controller/
+    dto/
+    entity/ or model/
+    repository/
+    service/
+    listener/ or kafka/
+  src/main/resources/
+    application.yml
+  src/test/</code></pre>
+<p>Shared code lives in:</p>
+<pre><code class="language-text">proj3-common-module/src/main/java/com/swa/proj3commonmodule</code></pre>
+<p>React operations UI:</p>
+<pre><code class="language-text">ops-dashboard-ui/
+  package.json
+  index.html
+  src/</code></pre>
+<h3 id="package-structure">Package Structure</h3>
+<p>Typical package responsibilities:</p>
+<table><thead><tr><th>Package</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>controller</code></td><td>REST endpoint definitions</td></tr><tr><td><code>service</code></td><td>Business logic</td></tr><tr><td><code>repository</code></td><td>Spring Data persistence access</td></tr><tr><td><code>entity</code> or <code>model</code></td><td>JPA/Mongo/Elasticsearch domain model</td></tr><tr><td><code>dto</code></td><td>API and event transfer objects</td></tr><tr><td><code>config</code></td><td>Security, Kafka, Redis, Elasticsearch, app config</td></tr><tr><td><code>listener</code> or Kafka service</td><td>Kafka consumers</td></tr></tbody></table>
+<h3 id="design-patterns-used">Design Patterns Used</h3>
+<table><thead><tr><th>Pattern</th><th>Usage</th></tr></thead><tbody><tr><td>Controller-Service-Repository</td><td>REST endpoint to business logic to persistence</td></tr><tr><td>DTO mapping</td><td>Separate API/event payload from persistence model</td></tr><tr><td>Database per service</td><td>Each domain service owns its persistence</td></tr><tr><td>Event-driven integration</td><td>Kafka connects profile/job/application/notification/search flows</td></tr><tr><td>Service discovery</td><td>Eureka registration and lookup metadata</td></tr><tr><td>Cache-aside via annotations</td><td>Search service caches with Redis through Spring Cache</td></tr><tr><td>Audit trail</td><td>JaVers repository auditing</td></tr><tr><td>Shared kernel</td><td>Common DTO and JWT code in <code>proj3-common-module</code></td></tr></tbody></table>
+<h3 id="development-workflow">Development Workflow</h3>
+<ol>
+<li>Create or checkout a feature branch from <code>develop</code>.</li>
+<li>Run <code>mvn test</code> before changing behavior.</li>
+<li>Make focused changes in the owning service.</li>
+<li>Add or update unit/controller/repository tests.</li>
+<li>Run service-specific tests with <code>mvn -pl &lt;module&gt; test</code>.</li>
+<li>Run full test suite with <code>mvn test</code>.</li>
+<li>Start local infra with Docker Compose or scripts.</li>
+<li>Validate API manually with Postman or curl.</li>
+<li>Update documentation if APIs, config, or operations behavior changes.</li>
+<li>Open pull request into <code>develop</code>.</li>
+</ol>
+<h3 id="coding-standards">Coding Standards</h3>
+<p>Recommended standards based on existing code:</p>
+<ol>
+<li>Keep controllers thin and move business rules to services.</li>
+<li>Keep repository interfaces focused on query methods.</li>
+<li>Keep DTOs in service modules unless shared across Kafka/service boundaries.</li>
+<li>Put shared cross-service DTOs and filters in <code>proj3-common-module</code>.</li>
+<li>Use constructor injection for new code.</li>
+<li>Use validation annotations on request DTOs for new APIs.</li>
+<li>Add <code>@ControllerAdvice</code> for predictable errors.</li>
+<li>Avoid service-to-service database access.</li>
+<li>Use topic names and external connection details from environment variables.</li>
+<li>Keep tests fast and isolated.</li>
+</ol>
+<h3 id="how-to-add-a-new-microservice">How to Add a New Microservice</h3>
+<ol>
+<li>Create a new Spring Boot module directory.</li>
+<li>Add its module entry to root <code>pom.xml</code>.</li>
+<li>Add dependencies for web, actuator, Eureka client, admin client, security, and any persistence/messaging requirements.</li>
+<li>Add <code>application.yml</code> with:</li>
+</ol>
+<ul>
+<li><code>spring.application.name</code></li>
+<li><code>server.port</code></li>
+<li>Eureka default zone</li>
+<li>Spring Boot Admin client URL</li>
+<li>Actuator exposure</li>
+<li>Springdoc paths</li>
+<li>JWT secret configuration if protected</li>
+</ul>
+<ol>
+<li>Add main application class with <code>@SpringBootApplication</code>.</li>
+<li>Add controllers, services, repositories, entities, and DTOs.</li>
+<li>If secured, register/use shared <code>JwtTokenFilter</code>.</li>
+<li>Add tests for context, controller, service, and repository behavior.</li>
+<li>Add Dockerfile.</li>
+<li>Add the service to <code>docker-compose.yml</code>.</li>
+<li>Add Kubernetes manifests under <code>k8s/services</code>.</li>
+<li>Add Prometheus scrape target if needed.</li>
+<li>Add Postman examples.</li>
+<li>Update this documentation.</li>
+</ol>
+<h3 id="how-to-add-a-new-api">How to Add a New API</h3>
+<ol>
+<li>Define request/response DTOs.</li>
+<li>Add validation annotations to request DTOs.</li>
+<li>Add service method and tests.</li>
+<li>Add controller method with proper HTTP method and status code.</li>
+<li>Add repository query only if needed.</li>
+<li>Update OpenAPI annotations if custom descriptions are required.</li>
+<li>Add Postman request.</li>
+<li>Add error handling path for invalid/missing records.</li>
+<li>Run <code>mvn -pl &lt;module&gt; test</code>.</li>
+</ol>
+<h3 id="how-to-create-database-migrations">How to Create Database Migrations</h3>
+<p>Current state:</p>
+<table><thead><tr><th>Database</th><th>Current approach</th></tr></thead><tbody><tr><td>MySQL</td><td>Hibernate <code>ddl-auto=update</code> in development</td></tr><tr><td>MongoDB</td><td>Spring Data documents and indexes</td></tr><tr><td>Elasticsearch</td><td>Indexes created by save/index operations</td></tr></tbody></table>
+<p>No Flyway, Liquibase, Mongock, or equivalent migration framework is currently active.</p>
+<p>Recommended MySQL migration approach:</p>
+<ol>
+<li>Add Flyway to <code>auth-service</code>.</li>
+<li>Set <code>spring.jpa.hibernate.ddl-auto=validate</code> outside local development.</li>
+<li>Create migration files under <code>auth-service/src/main/resources/db/migration</code>.</li>
+<li>Name migrations like <code>V1__create_users.sql</code>.</li>
+</ol>
+<p>Recommended Mongo migration approach:</p>
+<ol>
+<li>Add Mongock or a controlled startup migration component.</li>
+<li>Define indexes explicitly.</li>
+<li>Keep migration classes idempotent.</li>
+<li>Test against a clean Mongo instance and an upgraded instance.</li>
+</ol>
+<h3 id="testing-guidelines">Testing Guidelines</h3>
+<ol>
+<li>Unit test service logic with Mockito.</li>
+<li>Controller test REST contracts with <code>MockMvc</code> or Spring Boot test slices.</li>
+<li>Repository test persistence behavior with embedded/test containers or mocked repositories where appropriate.</li>
+<li>Kafka tests should verify payload type, topic name, and listener behavior.</li>
+<li>Security tests should cover missing, invalid, expired, and valid JWTs.</li>
+<li>Add integration tests for application-to-job Kafka validation flow.</li>
+<li>Keep external services disabled or mocked for unit tests.</li>
+</ol>
+<h2 id="16-testing-documentation">16. Testing Documentation</h2>
+<h3 id="current-test-coverage-areas">Current Test Coverage Areas</h3>
+<p>The repository contains test classes for:</p>
+<table><thead><tr><th>Module</th><th>Test coverage themes</th></tr></thead><tbody><tr><td><code>proj3-common-module</code></td><td>Context and JWT parser</td></tr><tr><td><code>auth-service</code></td><td>Controller, repository, service, context</td></tr><tr><td><code>candidate-service</code></td><td>Controller, repository, service, context</td></tr><tr><td><code>job-service</code></td><td>Controller, repository, service, context</td></tr><tr><td><code>recruiter-service</code></td><td>Controller, repository, service, context</td></tr><tr><td><code>application-service</code></td><td>Controller, repository, service, context</td></tr><tr><td><code>notification-service</code></td><td>Controller, email sender, context</td></tr><tr><td><code>search-service-elastic</code></td><td>Controller, context</td></tr></tbody></table>
+<p>Latest verified local run in this workspace:</p>
+<pre><code class="language-text">Tests run: 71
+Failures: 0
+Errors: 0
+Skipped: 0</code></pre>
+<h3 id="unit-testing">Unit Testing</h3>
+<p>Run all tests:</p>
+<pre><code class="language-powershell">mvn test</code></pre>
+<p>Run one module:</p>
+<pre><code class="language-powershell">mvn -pl auth-service test
+mvn -pl candidate-service test</code></pre>
+<p>Run one test class:</p>
+<pre><code class="language-powershell">mvn -pl auth-service -Dtest=AuthenticationServiceImplTest test</code></pre>
+<h3 id="integration-testing">Integration Testing</h3>
+<p>Recommended integration scenarios:</p>
+<table><thead><tr><th>Scenario</th><th>Expected result</th></tr></thead><tbody><tr><td>Register and login</td><td>JWT is returned and accepted by protected services</td></tr><tr><td>Create candidate</td><td>Candidate saved in Mongo and <code>candidate-events</code> produced</td></tr><tr><td>Create job</td><td>Job saved in Mongo and <code>job-events</code> produced</td></tr><tr><td>Search indexing</td><td>Search service consumes events and documents become searchable</td></tr><tr><td>Application flow</td><td>Application publishes job validation request and receives response</td></tr><tr><td>Notification flow</td><td>Notification event triggers email send attempt</td></tr></tbody></table>
+<h3 id="postman-collection">Postman Collection</h3>
+<p>Included files:</p>
+<table><thead><tr><th>File</th><th>Purpose</th></tr></thead><tbody><tr><td><code>postman/SWA_Microservices.postman_collection.json</code></td><td>API request collection</td></tr><tr><td><code>postman/SWA_Local.postman_environment.json</code></td><td>Local variables and service URLs</td></tr></tbody></table>
+<p>The collection includes auth, candidate, job, recruiter, application, notification, search, health, and OpenAPI requests. The login request stores a bearer token for later requests.</p>
+<h3 id="api-test-scenarios">API Test Scenarios</h3>
+<p>Minimum smoke suite:</p>
+<ol>
+<li><code>GET /actuator/health</code> for each service.</li>
+<li>Register user.</li>
+<li>Login and store JWT.</li>
+<li>Create candidate profile.</li>
+<li>Create job.</li>
+<li>Search candidate by full name.</li>
+<li>Search job by title.</li>
+<li>Create application.</li>
+<li>Confirm Kafka topics have messages.</li>
+<li>Confirm Spring Boot Admin shows services as UP.</li>
+</ol>
+<h2 id="17-operational-flow">17. Operational Flow</h2>
+<h3 id="end-to-end-business-flow">End-to-End Business Flow</h3>
+<div class="diagram-block"><div class="diagram-title">Diagram</div><pre class="mermaid">sequenceDiagram
+    participant User as API Client
+    participant Auth as auth-service
+    participant Candidate as candidate-service
+    participant Job as job-service
+    participant App as application-service
+    participant Kafka as Kafka
+    participant Search as search-service-elastic
+    participant Notify as notification-service
+    participant ES as Elasticsearch
+    participant Mail as SMTP
+
+    User-&gt;&gt;Auth: POST /auth/create-user
+    Auth--&gt;&gt;User: UserDTO
+    User-&gt;&gt;Auth: POST /auth/login
+    Auth--&gt;&gt;User: JWT
+
+    User-&gt;&gt;Candidate: POST /create-candidate-profile
+    Candidate-&gt;&gt;Kafka: CandidateDTO to candidate-events
+    Candidate-&gt;&gt;Kafka: EmailDto to notification-events
+    Kafka-&gt;&gt;Search: CandidateDTO
+    Search-&gt;&gt;ES: Index candidate
+    Kafka-&gt;&gt;Notify: EmailDto
+    Notify-&gt;&gt;Mail: Send profile email
+
+    User-&gt;&gt;Job: POST /create
+    Job-&gt;&gt;Kafka: JobDTO to job-events
+    Job-&gt;&gt;Kafka: EmailDto to notification-events
+    Kafka-&gt;&gt;Search: JobDTO
+    Search-&gt;&gt;ES: Index job
+
+    User-&gt;&gt;App: POST /apply
+    App-&gt;&gt;Kafka: JobRequest to application-events
+    Kafka-&gt;&gt;Job: JobRequest
+    Job-&gt;&gt;Kafka: ApplicationResponse
+    Kafka-&gt;&gt;App: ApplicationResponse
+    App--&gt;&gt;User: ServerResponse</pre></div>
+<h3 id="request-processing-lifecycle">Request Processing Lifecycle</h3>
+<div class="diagram-block"><div class="diagram-title">Diagram</div><pre class="mermaid">flowchart TD
+    A[HTTP request] --&gt; B[Spring Security filter chain]
+    B --&gt; C{Bearer JWT present?}
+    C --&gt;|Yes| D[JwtTokenFilter validates token]
+    C --&gt;|No| E[Public endpoint or unauthorized]
+    D --&gt; F[Controller]
+    F --&gt; G[Service business logic]
+    G --&gt; H[Repository or external client]
+    G --&gt; I[Kafka producer if event required]
+    H --&gt; J[Response DTO]
+    I --&gt; J
+    J --&gt; K[HTTP response]</pre></div>
+<h3 id="service-interaction-diagram">Service Interaction Diagram</h3>
+<div class="diagram-block"><div class="diagram-title">Diagram</div><pre class="mermaid">flowchart LR
+    subgraph ClientLayer[Client Layer]
+        Postman[Postman]
+        React[Ops Dashboard]
+        Curl[curl/API client]
+    end
+
+    subgraph CoreServices[Core Services]
+        Auth[Auth]
+        Candidate[Candidate]
+        Job[Job]
+        Recruiter[Recruiter]
+        Application[Application]
+        Search[Search Elastic]
+        Notification[Notification]
+    end
+
+    subgraph Infra[Infrastructure]
+        MySQL[(MySQL)]
+        Mongo[(MongoDB)]
+        Kafka[(Kafka)]
+        Redis[(Redis)]
+        ES[(Elasticsearch)]
+        SMTP[SMTP]
+    end
+
+    Postman --&gt; CoreServices
+    React --&gt; CoreServices
+    Curl --&gt; CoreServices
+    Auth --&gt; MySQL
+    Candidate --&gt; Mongo
+    Job --&gt; Mongo
+    Recruiter --&gt; Mongo
+    Application --&gt; Mongo
+    Candidate --&gt; Kafka
+    Job --&gt; Kafka
+    Application --&gt; Kafka
+    Kafka --&gt; Search
+    Kafka --&gt; Notification
+    Search --&gt; Redis
+    Search --&gt; ES
+    Notification --&gt; SMTP</pre></div>
+<h3 id="deployment-topology">Deployment Topology</h3>
+<div class="diagram-block"><div class="diagram-title">Diagram</div><pre class="mermaid">flowchart TB
+    subgraph LocalHost[Developer Machine]
+        Browser[Browser]
+        Maven[Maven build]
+        Node[Node/Vite]
+    end
+
+    subgraph DockerCompose[Docker Compose]
+        MySQL[(MySQL)]
+        Mongo[(MongoDB)]
+        Kafka[(Kafka/Zookeeper)]
+        Redis[(Redis)]
+        ES[(Elasticsearch)]
+        Zipkin[Zipkin]
+        Prom[Prometheus]
+        Grafana[Grafana]
+        Kafdrop[Kafdrop]
+        Services[Spring Boot service containers]
+    end
+
+    Browser --&gt; Node
+    Browser --&gt; Services
+    Browser --&gt; Grafana
+    Browser --&gt; Kafdrop
+    Services --&gt; MySQL
+    Services --&gt; Mongo
+    Services --&gt; Kafka
+    Services --&gt; Redis
+    Services --&gt; ES
+    Prom --&gt; Services</pre></div>
+<h2 id="18-known-gaps-and-handover-notes">18. Known Gaps and Handover Notes</h2>
+<table><thead><tr><th>Area</th><th>Note</th></tr></thead><tbody><tr><td>API Gateway</td><td>No active API Gateway module exists. Clients use direct service ports or Kubernetes ingress.</td></tr><tr><td>CI workflow</td><td><code>.github/workflows/maven.yml</code> appears to contain a stray <code>=======</code> line and skips tests.</td></tr><tr><td>Error handling</td><td>No shared global error response model is implemented across all services.</td></tr><tr><td>Secrets</td><td>Development defaults are present in configuration and Compose files. Move secrets to protected storage for production.</td></tr><tr><td>Actuator exposure</td><td>Many Actuator endpoints are exposed for local convenience. Restrict in production.</td></tr><tr><td>Application status flow</td><td><code>ApplicationListener</code> sets application status to <code>false</code> when job is found; review this business rule before production handover.</td></tr><tr><td>Application indexes</td><td><code>resumeVersion</code> is unique; consider replacing or supplementing with <code>{candidateId, jobId}</code> uniqueness.</td></tr><tr><td>Migrations</td><td>No formal database migration framework is configured.</td></tr><tr><td>Search services</td><td><code>search-service-elastic</code> is active. <code>search-service</code> is legacy/inactive and Cassandra-based.</td></tr><tr><td>Docker readiness</td><td><code>depends_on</code> controls startup order but not full readiness. Services may need retries during cold startup.</td></tr><tr><td>Logs</td><td>Runtime logs under <code>logs/</code> are generated locally. Consider ignoring generated logs in source control.</td></tr><tr><td>Authorization</td><td>Authentication exists, but endpoint-level role authorization is limited in the current implementation.</td></tr><tr><td>OAuth</td><td>Not implemented.</td></tr><tr><td>SSL/TLS</td><td>Not implemented at service level. Use ingress/load balancer TLS termination for production.</td></tr></tbody></table>
+</main>
+<script type="module">
+  try {
+    const mermaid = await import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs');
+    mermaid.default.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+    await mermaid.default.run({ querySelector: '.mermaid' });
+  } catch (error) {
+    console.warn('Mermaid rendering unavailable; keeping diagram source blocks.', error);
+  } finally {
+    document.body.dataset.ready = 'true';
+  }
+</script>
+</body>
+</html>
